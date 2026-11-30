@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LifeTV — Watch Church Services &amp; Programs on Your TV</title>
+<link rel="icon" href="/assets/lifetv-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4ee;--bg2:#ffffff;--surface:#ffffff;--card:#ffffff;--text:#1c2330;--muted:rgba(28,35,48,.66);--accent:#f5b83d;--accent2:#0284c7;--line:rgba(28,35,48,.14);--radius:18px;--goldtext:#b45309;--ghost:rgba(28,35,48,.05);--ghost2:rgba(28,35,48,.10);--headerbg:rgba(246,244,238,.88);--panelbg:rgba(255,255,255,.95);--inputbg:#ffffff;--msg-ok:#14532d;--msg-err:#7f1d1d;--remove:#991b1b;--removebg:rgba(239,68,68,.08)}
+/* ---- v7 dark theme (deep navy). Applied when body[data-theme="dark"]. v9: the public page has NO switch; the mode is the saved content.theme set in the admin. The TV frame stays black in both modes. ---- */
+body[data-theme="dark"]{--bg:#0d1526;--bg2:#111d33;--surface:#152238;--card:#152238;--text:#eef2f8;--muted:rgba(238,242,248,.68);--line:rgba(238,242,248,.16);--goldtext:#f5b83d;--ghost:rgba(255,255,255,.07);--ghost2:rgba(255,255,255,.13);--headerbg:rgba(13,21,38,.92);--panelbg:rgba(21,34,56,.96);--inputbg:#0f1b31;--msg-ok:#86efac;--msg-err:#fca5a5;--remove:#f87171;--removebg:rgba(239,68,68,.18)}
+body[data-theme="dark"] .hero-bg::after{background:radial-gradient(ellipse at center,rgba(13,21,38,.45),rgba(13,21,38,.75) 78%),linear-gradient(180deg,rgba(13,21,38,.55),rgba(13,21,38,.45) 45%,var(--bg))}
+body[data-theme="dark"] .hero h1{text-shadow:0 2px 24px rgba(0,0,0,.65)}
+/* v10: hero background clarity presets — the overlay/opacity are set by
+   body[data-hero-clarity] below (same in light and dark); dark only softens the wash. */
+body[data-theme="dark"][data-hero-clarity="mahina"] .hero-bg::after{background:radial-gradient(ellipse at center,rgba(13,21,38,.72),rgba(13,21,38,.94) 75%),linear-gradient(180deg,rgba(13,21,38,.80),rgba(13,21,38,.72) 45%,var(--bg))}
+body[data-theme="dark"][data-hero-clarity="pinakamalinaw"] .hero-bg::after{background:radial-gradient(ellipse at center,rgba(13,21,38,.22),rgba(13,21,38,.55) 78%),linear-gradient(180deg,rgba(13,21,38,.35),rgba(13,21,38,.25) 45%,var(--bg))}
+body[data-theme="dark"] .dl-card{background:linear-gradient(135deg,#16233d,#0f1c33)}
+body[data-theme="dark"] .badge{background:rgba(255,255,255,.08)}
+body[data-theme="dark"] .stat{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03))}
+body[data-theme="dark"] .msg.ok{background:rgba(22,163,74,.22)}
+body[data-theme="dark"] .msg.err{background:rgba(239,68,68,.22)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em;font-family:"Archivo",system-ui,sans-serif}
+section{padding:112px 0;text-align:center}
+.sec-head h2{font-size:clamp(34px,5vw,52px);margin-bottom:12px}
+/* ---- v14 savvia style: plain, minimal section headings (gold hairlines/diamond removed) ---- */
+.sec-head p{color:var(--muted);max-width:640px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:14px 26px;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;transition:transform .5s ease-out,box-shadow .5s ease-out;min-height:44px}
+.btn-gold{background:var(--accent);color:#1a1405;box-shadow:0 8px 24px rgba(245,184,61,.35)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(245,184,61,.45)}
+.btn-ghost{background:var(--ghost);color:var(--text);border:1px solid var(--line)}
+.btn-ghost:hover{background:var(--ghost2)}
+/* ---- v2 compact header ---- */
+header{position:sticky;top:0;z-index:40;background:var(--headerbg);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.nav{display:flex;align-items:center;gap:14px;padding:10px 16px;max-width:1120px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none}
+.brand img{width:36px;height:36px;border-radius:9px}
+.nav-links{display:none;gap:22px;margin-left:auto}
+.nav-links a{position:relative;text-decoration:none;color:var(--muted);font-weight:600;padding-bottom:3px}
+.nav-links a:hover{color:var(--text)}
+/* v14: gold nav underline removed */
+.nav .btn{padding:9px 18px;font-size:14px}
+.nav .btn.download-hd{display:none}
+.mobile-nav{display:flex;overflow-x:visible;gap:2px;border-top:1px solid var(--line);padding:4px 8px 6px;scrollbar-width:none;justify-content:space-between}
+.mobile-nav::-webkit-scrollbar{display:none}
+.mobile-nav a{flex:1 1 0;min-width:0;text-decoration:none;color:var(--muted);font-weight:600;font-size:12.5px;line-height:1.25;padding:8px 2px;border-radius:999px;text-align:center;justify-content:center;min-height:44px;display:inline-flex;align-items:center}
+.mobile-nav a:hover{color:var(--text)}
+.mobile-nav a.dl{color:var(--goldtext);font-weight:800}
+@media (min-width:768px){.nav-links{display:flex}.mobile-nav{display:none}}
+@media (min-width:640px){.nav .btn.download-hd{display:inline-flex}}
+/* ---- scroll progress ---- */
+.progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:60;width:0}
+/* ---- v2 hero ---- */
+.hero{position:relative;padding:40px 0 48px;overflow:hidden;text-align:center}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.62;filter:saturate(1.05);transform:scale(1.08);animation:heroDrift 40s ease-in-out infinite alternate}
+.hero-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(246,244,238,.45),rgba(246,244,238,.78) 78%),linear-gradient(180deg,rgba(246,244,238,.55),rgba(246,244,238,.45) 45%,var(--bg))}
+/* v14: legendary vignette / light sweep / gold-dust motes removed — savvia minimal hero */
+@media (min-width:640px){.hero{padding:104px 0 88px}}
+@keyframes heroDrift{from{transform:scale(1.06) translateX(0)}to{transform:scale(1.18) translateX(-1.5%)}}
+/* v10 clarity presets (default: Malinaw). Mahina = faint, Pinakamalinaw = boldest. */
+body[data-hero-clarity="mahina"] .hero-bg{opacity:.30}
+body[data-hero-clarity="malinaw"] .hero-bg{opacity:.62}
+body[data-hero-clarity="pinakamalinaw"] .hero-bg{opacity:.88}
+body[data-hero-clarity="mahina"] .hero-bg::after{background:radial-gradient(ellipse at center,rgba(246,244,238,.72),rgba(246,244,238,.94) 75%),linear-gradient(180deg,rgba(246,244,238,.80),rgba(246,244,238,.72) 45%,var(--bg))}
+body[data-hero-clarity="pinakamalinaw"] .hero-bg::after{background:radial-gradient(ellipse at center,rgba(246,244,238,.22),rgba(246,244,238,.55) 78%),linear-gradient(180deg,rgba(246,244,238,.35),rgba(246,244,238,.25) 45%,var(--bg))}
+body[data-hero-animate="off"] .hero-bg{animation:none}
+/* v14: glow orbs removed — savvia minimal hero */
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-24px)}}
+.hero-inner{position:relative;z-index:2;max-width:896px;margin:0 auto;padding:0 16px}
+/* v14 savvia: staggered hero entrances — badge, lede, buttons, trust, stats rise in turn */
+.hero-inner .badge,.hero-inner .lede,.hero-inner .cta-row,.hero-inner .trust,.hero-inner .stats{animation:heroIn .9s cubic-bezier(.16,1,.3,1) both}
+.hero-inner .badge{animation-delay:.05s}
+.hero-inner .lede{animation-delay:.25s}
+.hero-inner .cta-row{animation-delay:.4s}
+.hero-inner .trust{animation-delay:.55s}
+.hero-inner .stats{animation-delay:.7s}
+@keyframes heroIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+@media (min-width:640px){.badge{font-size:12px}}
+.dot{width:9px;height:9px;border-radius:50%;background:#ef4444;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}50%{box-shadow:0 0 0 7px rgba(239,68,68,0)}}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.eq i{width:3px;background:var(--accent);animation:eq 1s infinite ease-in-out}
+.eq i:nth-child(1){height:8px}.eq i:nth-child(2){height:14px;animation-delay:.2s}.eq i:nth-child(3){height:10px;animation-delay:.4s}.eq i:nth-child(4){height:13px;animation-delay:.1s}
+@keyframes eq{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
+.hero h1{font-size:3.4rem;line-height:1.04;margin:22px 0 18px;text-shadow:0 2px 24px rgba(255,255,255,.8)}
+@media (min-width:640px){.hero h1{font-size:6rem}}
+.hero h1 .w{display:inline-block;animation:wordin .9s cubic-bezier(.16,1,.3,1) both}
+@keyframes wordin{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.hero p.lede{color:var(--muted);font-size:15px;max-width:680px;margin:0 auto 28px}
+@media (min-width:640px){.hero p.lede{font-size:18px}}
+.cta-row{display:flex;flex-direction:column;gap:12px;justify-content:center}
+.cta-row .btn{width:100%;min-height:52px}
+@media (min-width:640px){.cta-row{flex-direction:row}.cta-row .btn{width:auto}}
+/* v14: button shine sweep removed */
+.trust{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:14px}
+.trust span::before{content:"✓ ";color:var(--goldtext);font-weight:800}
+/* ---- v2 compact stats ---- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:560px;margin:36px auto 0}
+@media (min-width:640px){.stats{gap:12px;margin-top:40px}}
+.stat{background:linear-gradient(180deg,rgba(28,35,48,.05),rgba(28,35,48,.02));border:1px solid var(--line);border-radius:16px;padding:14px 6px;transition:transform .5s ease-out,box-shadow .5s ease-out}
+.stat:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(28,35,48,.16)}
+@media (min-width:640px){.stat{padding:16px 8px}}
+.stat b{display:block;font-size:1.35rem;color:var(--goldtext);font-family:"Archivo",system-ui,sans-serif}
+@media (min-width:640px){.stat b{font-size:1.875rem}}
+.stat span{color:var(--muted);font-size:10.5px;line-height:1.35;display:block}
+@media (min-width:640px){.stat span{font-size:12px}}
+/* ---- marquee ---- */
+.marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;background:var(--bg2)}
+.marquee-track{display:flex;width:max-content;animation:scroll 70s linear infinite;white-space:nowrap;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+@media (min-width:640px){.marquee-track{animation-duration:48s}}
+.marquee-track span{padding:0 18px}
+.marquee-track b{color:var(--accent2)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+/* ---- v2 TV showcase ---- */
+.tv-frame{background:#000;border:1px solid #2a2a2a;border-radius:22px;padding:6px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(56,189,248,.12);overflow:hidden;max-width:900px;margin:36px auto 0;position:relative}
+@media (min-width:640px){.tv-frame{padding:8px}}
+.tv-screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden}
+.tv-screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s}
+.tv-screen img.on{opacity:1}
+.tv-caption{position:absolute;left:16px;bottom:14px;background:linear-gradient(90deg,rgba(0,0,0,.75),rgba(0,0,0,.35));padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.tv-tools{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:18px;flex-wrap:wrap}
+.thumbs{display:flex;gap:8px;justify-content:center;margin:20px auto 0;max-width:448px}
+@media (min-width:640px){.thumbs{max-width:none;gap:12px}}
+.thumbs img{flex:1 1 0;min-width:0;aspect-ratio:16/9;object-fit:cover;border-radius:10px;cursor:pointer;border:2px solid transparent;opacity:.6;transition:opacity .2s,border-color .2s,box-shadow .2s}
+@media (min-width:640px){.thumbs img{flex:none;width:96px;height:56px}}
+.thumbs img.on{border-color:var(--accent);opacity:1;box-shadow:0 0 0 2px rgba(245,184,61,.35)}
+/* ---- v14 savvia promo video: cinematic trailer from the same 5 screenshots ---- */
+.promo-frame{background:#000;border:1px solid #2a2a2a;border-radius:22px;padding:6px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;max-width:900px;margin:36px auto 0;position:relative}
+@media (min-width:640px){.promo-frame{padding:8px}}
+.promo-screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden}
+.promo-screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s}
+.promo-screen img.on{opacity:1;animation:kenburns 5.2s linear forwards}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.08)}}
+.promo-caption{position:absolute;left:16px;bottom:14px;color:#fff;background:linear-gradient(90deg,rgba(0,0,0,.75),rgba(0,0,0,.35));padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.promo-bars{display:flex;gap:6px;margin-top:16px}
+.promo-bar{flex:1;height:4px;background:var(--ghost2);border-radius:999px;overflow:hidden;cursor:pointer;padding:0;border:0}
+.promo-bar i{display:block;height:100%;width:0;background:var(--accent)}
+.promo-tools{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap}
+/* ---- v2 filters + cards ---- */
+.chips{display:flex;flex-wrap:wrap;overflow:visible;gap:10px;justify-content:center;margin:28px 0 0;padding:0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+@media (min-width:640px){.chips{flex-wrap:wrap;justify-content:center;margin:28px 0 0;padding:0}}
+.chip{flex:none;border:1px solid var(--line);background:var(--ghost);color:var(--text);border-radius:999px;padding:9px 20px;cursor:pointer;font-weight:600;min-height:44px;transition:transform .5s ease-out,box-shadow .5s ease-out}
+.chip:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(28,35,48,.14)}
+.chip.on{background:var(--accent);color:#1a1405;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr;gap:20px;margin-top:36px;text-align:center}
+@media (min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1024px){#episodeGrid.grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:640px){#featureGrid.grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1024px){#featureGrid.grid{grid-template-columns:repeat(3,1fr)}}
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden;transition:transform .5s ease-out,box-shadow .5s ease-out,border-color .5s ease-out;text-align:center}
+.card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 16px 36px rgba(28,35,48,.16)}
+/* v14: card shine sweep removed */
+.card .imgwrap{overflow:hidden;aspect-ratio:16/9}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease-out}
+.card:hover .imgwrap img{transform:scale(1.02)}
+.card-body{padding:18px}
+.card-body h3{font-size:19px;margin-bottom:6px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent2);margin-bottom:8px}
+.card-body p{color:var(--muted);font-size:14px}
+.ep-meta{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:10px;font-size:13px;color:var(--muted)}
+.new{background:#ef4444;color:#fff;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:800}
+.dur{background:var(--ghost2);border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700}
+.feat{font-size:30px;animation:featBob 3.2s ease-in-out infinite}
+@keyframes featBob{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-6px) rotate(-4deg)}}
+.step-num{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#1a1405;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:19px;animation:stepPulse 2.4s infinite}
+@keyframes stepPulse{0%{box-shadow:0 0 0 0 rgba(245,184,61,.55)}70%{box-shadow:0 0 0 12px rgba(245,184,61,0)}100%{box-shadow:0 0 0 0 rgba(245,184,61,0)}}
+/* ---- v4 install steps: 1-2-3 in ONE row, left to right, equal height ----
+   (v3 bug: the generic .grid went 2-across at >=640px, so Step 3 wrapped
+   alone onto a second row. The #stepGrid override below forces 3 columns
+   from 768px up; below that the steps stack 1-2-3 top to bottom, in order.) */
+#stepGrid.grid{grid-template-columns:1fr}
+#stepGrid .card{height:100%;display:flex;flex-direction:column}
+#stepGrid .card-body{flex:1}
+@media (min-width:768px){#stepGrid.grid{grid-template-columns:repeat(3,1fr)}}
+.dl-card{position:relative;background:linear-gradient(135deg,#e8f4ee,#dcefe6);border:1px solid var(--line);border-radius:24px;padding:44px 28px;max-width:760px;margin:0 auto}
+/* v14: download-card drifting orbs + border pulse removed */
+.dl-icon{width:64px;height:64px;border-radius:16px;margin:0 auto 16px;box-shadow:0 12px 28px rgba(28,35,48,.22);animation:dlFloat 4s ease-in-out infinite}
+@keyframes dlFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.faq{max-width:760px;margin:36px auto 0;text-align:left}
+.faq-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.faq-q{width:100%;background:none;border:0;color:var(--text);text-align:left;padding:18px 20px;font-size:16px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;gap:12px;min-height:56px;align-items:center}
+.faq-q .chev{transition:transform .25s}
+.faq-item.open .faq-q .chev{transform:rotate(180deg)}
+.faq-a{padding:0 20px 18px;color:var(--muted);display:none}
+.faq-item.open .faq-a{display:block}
+footer{border-top:1px solid var(--line);padding:36px 0 112px;text-align:center;color:var(--muted)}
+@media (min-width:640px){footer{padding-bottom:40px}}
+footer a{color:var(--goldtext)}
+/* ---- v2 sticky mobile Download bar ---- */
+.sticky-dl{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--headerbg);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:none;gap:12px;align-items:center}
+.sticky-dl.show{display:flex}
+.sticky-dl img{width:40px;height:40px;border-radius:10px}
+.sticky-dl .btn{flex:1;min-height:52px}
+@media (min-width:640px){.sticky-dl{display:none!important}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal.open{display:flex}
+.modal-box{background:var(--surface);border:1px solid var(--line);border-radius:20px;max-width:520px;width:100%;padding:28px;text-align:center}
+.modal-box ol{text-align:left;margin:16px 0 16px 20px;color:var(--muted)}
+/* ---- admin ---- */
+.admin-view{display:none}
+body.admin .admin-view{display:block}
+body.admin .public-view,body.admin .sticky-dl{display:none!important}
+.admin-shell{max-width:896px;margin:0 auto;padding:24px 16px 128px}
+.admin-head{position:sticky;top:0;z-index:30;background:var(--headerbg);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 0}
+.admin-head .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;max-width:896px;margin:0 auto;padding:0 16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px;max-width:896px;margin:30px auto;text-align:left}
+.panel.narrow{max-width:448px;margin-left:auto;margin-right:auto}
+.panel h2{text-align:center;margin-bottom:6px}
+.panel .sub{text-align:center;color:var(--muted);margin-bottom:20px}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:700;font-size:13px;margin-bottom:5px;color:var(--muted)}
+.field input,.field textarea,.field select{width:100%;background:var(--inputbg);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 12px;font:inherit;font-size:16px;min-height:36px}
+@media (min-width:640px){.field input,.field textarea,.field select{font-size:14px}}
+.field textarea{min-height:70px;resize:vertical}
+.list-item{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.list-item h4{margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.msg{padding:12px;border-radius:10px;margin:12px 0;display:none}
+.msg.ok{display:block;background:rgba(22,163,74,.18);color:var(--msg-ok)}
+.msg.err{display:block;background:rgba(239,68,68,.14);color:var(--msg-err)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity 1.05s cubic-bezier(.16,1,.3,1),transform 1.05s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+.ed-sec{border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden;background:var(--surface)}
+.ed-sec-h{width:100%;background:none;border:0;color:var(--text);text-align:left;padding:16px 18px;font-size:16px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:56px}
+.ed-sec-h .chev{transition:transform .25s}
+.ed-sec.open .ed-sec-h .chev{transform:rotate(180deg)}
+.ed-sec-b{display:none;padding:4px 18px 18px}
+.ed-sec.open .ed-sec-b{display:block}
+.photo-field{display:flex;flex-direction:column;gap:10px}
+.photo-field img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+@media (min-width:640px){.photo-field{flex-direction:row;align-items:center}.photo-field img{width:112px;height:64px;aspect-ratio:auto;flex:none}}
+
+/* ---- v7 theme switch (admin only) — v9: no public switch; .pub/.foot rules below are unused in v9, kept so the stylesheet is unchanged otherwise ---- */
+.theme-switch{display:inline-flex;align-items:center;gap:8px;background:var(--ghost);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--text);cursor:pointer;min-height:36px}
+.theme-switch.pub{padding:5px 10px}
+@media (max-width:639px){.theme-switch.pub .theme-label{display:none}.theme-switch.pub{padding:5px 8px}}
+.theme-switch.foot{margin-top:14px}
+.theme-switch .track{width:44px;height:24px;border-radius:999px;background:rgba(28,35,48,.25);position:relative;flex:none;transition:background .2s}
+.theme-switch .knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .2s;display:flex;align-items:center;justify-content:center;font-size:11px}
+.theme-switch[aria-checked="true"] .track{background:var(--accent2)}
+.theme-switch[aria-checked="true"] .knob{left:22px}
+.theme-switch.large{padding:14px 16px;font-size:15px;min-height:56px;width:100%;justify-content:space-between}
+.theme-switch.large .track{width:64px;height:34px}
+.theme-switch.large .knob{width:28px;height:28px;top:3px;left:3px;font-size:14px}
+.theme-switch.large[aria-checked="true"] .knob{left:33px}
+/* ---- v6 admin: Remove buttons darkened for readability on white ---- */
+button[data-remove-show],button[data-remove-prog],button[data-remove-ep],button[data-remove-feat],button[data-remove-step],button[data-remove-faq],button[data-remove-str],button[data-remove-stat]{color:var(--remove);border-color:rgba(153,27,27,.45);background:var(--removebg);font-weight:700}
+button[data-remove-show]:hover,button[data-remove-prog]:hover,button[data-remove-ep]:hover,button[data-remove-feat]:hover,button[data-remove-step]:hover,button[data-remove-faq]:hover,button[data-remove-str]:hover,button[data-remove-stat]:hover{background:rgba(239,68,68,.16)}
+/* ---- v3 organized admin ---- */
+.edit-intro{text-align:center;margin:6px 0 18px}
+.edit-intro h2{font-size:clamp(22px,3.4vw,30px)}
+.edit-intro p{color:var(--muted);max-width:640px;margin:8px auto 0;font-size:14px}
+.edit-steps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.edit-steps span{background:var(--ghost);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600}
+.edit-steps b{color:var(--goldtext)}
+.last-saved{color:var(--muted);font-size:13px;margin-top:12px}
+.edit-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+@media (min-width:640px){.edit-cards{grid-template-columns:repeat(3,1fr)}}
+.edit-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;cursor:pointer;color:var(--text);font:inherit;position:relative;transition:border-color .2s,transform .15s}
+.edit-card:hover{border-color:var(--accent)}
+.edit-card:active{transform:scale(.98)}
+.edit-card .ic{width:36px;height:36px;border-radius:10px;background:rgba(245,184,61,.25);display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:10px}
+.edit-card .cnt{position:absolute;top:10px;right:10px;background:var(--ghost);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;color:var(--muted)}
+.edit-card h3{font-size:15px;margin-bottom:3px}
+.edit-card p{color:var(--muted);font-size:12.5px;line-height:1.45}
+.edit-card .go{color:var(--goldtext);font-weight:700;font-size:13px;margin-top:8px}
+.quick-jump{position:sticky;top:65px;z-index:30;background:var(--panelbg);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:6px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px}
+@media (min-width:640px){.quick-jump{top:69px}}
+.quick-jump::-webkit-scrollbar{display:none}
+.quick-jump button{flex:none;background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;min-height:36px}
+.quick-jump button.on{background:var(--accent);color:#1a1405;border-color:var(--accent)}
+.ed-sec{scroll-margin-top:144px}
+.item-header{display:flex;align-items:center;gap:10px;background:var(--ghost);border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:10px}
+.num-badge{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#1a1405;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+.num-badge.grey{background:var(--ghost2);color:var(--text)}
+.item-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:14px}
+.move-btns{display:flex;gap:4px;flex:none}
+.move-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--ghost);color:var(--text);font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.move-btn:disabled{opacity:.35;cursor:default}
+.order-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.order-strip::-webkit-scrollbar{display:none}
+.order-strip .os-item{flex:none;width:80px;text-align:center}
+@media (min-width:640px){.order-strip .os-item{width:96px}}
+.order-strip img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:2px solid transparent}
+.order-strip .os-item:first-child img{border-color:var(--accent)}
+.order-strip .os-num{position:relative;top:-8px;left:4px;background:var(--accent);color:#1a1405;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px}
+.order-strip .os-label{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.subhead{font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--goldtext);margin:20px 0 10px}
+.string-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.string-row .num-badge{width:26px;height:26px;font-size:12px}
+.string-row input{flex:1}
+.sec-desc{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+.save-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panelbg);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.save-bar .inner{max-width:896px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.save-bar .btn{flex:1;min-height:52px}
+.save-bar .status{font-size:13px;color:var(--muted);width:100%;text-align:center}
+@media (min-width:640px){.save-bar .btn{flex:none}.save-bar .status{width:auto;text-align:left}}
+.stat-row{display:grid;grid-template-columns:5.5rem minmax(0,1fr) auto;gap:8px;align-items:end}
+/* ---- v10 admin Background section: live preview + clarity presets ---- */
+.bg-preview{position:relative;border-radius:16px;overflow:hidden;min-height:190px;margin-bottom:14px;background:var(--bg2)}
+.bg-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bg-preview[data-clarity="mahina"] img{opacity:.35}
+.bg-preview[data-clarity="malinaw"] img{opacity:.65}
+.bg-preview[data-clarity="pinakamalinaw"] img{opacity:.9}
+.bg-preview[data-animate="on"] img{animation:heroDrift 40s ease-in-out infinite alternate}
+.bg-preview-wash{position:absolute;inset:0;background:linear-gradient(180deg,rgba(246,244,238,.45),rgba(246,244,238,.25) 50%,rgba(246,244,238,.55))}
+body[data-theme="dark"] .bg-preview-wash{background:linear-gradient(180deg,rgba(13,21,38,.5),rgba(13,21,38,.3) 50%,rgba(13,21,38,.6))}
+.bg-preview[data-clarity="mahina"] .bg-preview-wash{opacity:.85}
+.bg-preview[data-clarity="malinaw"] .bg-preview-wash{opacity:.5}
+.bg-preview[data-clarity="pinakamalinaw"] .bg-preview-wash{opacity:.25}
+.bg-preview-text{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:18px 14px;text-align:center;color:var(--text);text-shadow:0 1px 12px rgba(255,255,255,.9)}
+.bg-preview-text strong{display:block;font-size:20px;line-height:1.2}
+.bg-preview-text span{font-size:12.5px;color:var(--muted)}
+.preset-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.preset-btn{flex:1;min-width:110px;background:var(--ghost);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:48px;transition:transform .2s}
+.preset-btn:hover{transform:translateY(-2px)}
+.preset-btn.on{background:var(--accent);color:#1a1405;border-color:var(--accent)}
+.preset-btn small{display:block;font-weight:600;font-size:12px;opacity:.8}
+@media (max-width:760px){
+  section{padding:72px 0}
+  .hero{padding:40px 0 48px}
+}
+/* ---- v11 mobile polish (phone only, <=639px). CSS lang ang binago dito:
+   walang ginalaw sa desktop (>=640px), sa TV showcase, sa theme switch,
+   sa steps 1-2-3, sa center alignment, sa JS, o sa server. ---- */
+@media (max-width:639px){
+  .wrap{padding:0 16px}
+  section{padding:64px 0}
+  .nav{padding:8px 12px;gap:10px}
+  .brand{font-size:18px}
+  .mobile-nav a{font-size:12px;padding:7px 1px}
+  .hero{padding:36px 0 40px}
+  .hero-inner{padding:0 12px}
+  .hero h1{font-size:2.6rem;margin:18px 0 14px}
+  .hero p.lede{margin-bottom:22px}
+  .badge{padding:7px 12px}
+  .trust{gap:8px 14px;font-size:13px;margin-top:18px}
+  .cta-row{gap:10px}
+  .stats{gap:6px;margin-top:28px}
+  .stat{padding:12px 4px;border-radius:14px}
+  .stat b{font-size:1.2rem}
+  .stat span{font-size:10px}
+  .marquee{padding:12px 0}
+  /* v14: sa phone mas kalmado pa — icon float naka-off, mas mahinahon ang reveal */
+  .feat{animation:none}
+  .dl-icon{animation:none}
+  .reveal{transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+  /* v14: promo Ken Burns off sa phone — crossfade lang */
+  .promo-screen img.on{animation:none}
+  .promo-caption{left:10px;bottom:10px;font-size:12.5px;padding:6px 12px;max-width:calc(100% - 20px)}
+  .tv-frame{border-radius:18px;margin-top:28px}
+  .tv-screen{border-radius:12px}
+  .tv-caption{left:10px;bottom:10px;font-size:12.5px;padding:6px 12px;max-width:calc(100% - 20px)}
+  .thumbs{gap:6px;margin-top:14px}
+  .grid{gap:16px;margin-top:28px}
+  .card{border-radius:20px}
+  .card-body{padding:16px}
+  .dl-card{padding:32px 20px;border-radius:20px}
+  .faq-q{font-size:15px;padding:16px;min-height:52px}
+  .modal-box{padding:22px 18px}
+  footer{padding:28px 0 104px}
+  .sticky-dl{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .sticky-dl .btn{min-height:48px}
+  .admin-shell{padding:20px 12px 128px}
+  .panel{padding:20px 16px;margin:22px auto}
+  .ed-sec-h{padding:14px 16px;font-size:15px}
+  .edit-cards{gap:8px}
+  .edit-card{padding:12px}
+  .edit-card p{font-size:12px}
+  .stat-row{grid-template-columns:4.5rem minmax(0,1fr) auto;gap:6px}
+  .bg-preview{min-height:170px}
+  .preset-btn{min-width:100px;padding:10px 8px}
+  .save-bar{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .save-bar .inner{gap:8px}
+  #saveBtn{flex:1 1 100%;order:-1}
+  .save-bar .btn{flex:1 1 30%}
+}
+/* ---- v11 very small phones (<=380px): mas maliit na headline, mas maluwag na admin cards ---- */
+@media (max-width:380px){
+  .hero h1{font-size:2.3rem}
+  .stat b{font-size:1.1rem}
+  .mobile-nav a{font-size:11px}
+  .dl-card{padding:28px 16px}
+  .edit-cards{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header class="public-view">
+  <nav class="nav">
+    <a class="brand" href="#top"><img src="/assets/lifetv-mark.png" alt="LifeTV logo" onerror="this.style.display='none'"> LifeTV</a>
+    <div class="nav-links"><a href="#programs">Programs</a><a href="#features">Features</a><a href="#install">How to Install</a><a href="#faq">FAQ</a></div>
+    <button class="btn btn-gold btn-shine download-hd" data-download>Download</button>
+  </nav>
+  <nav class="mobile-nav" aria-label="Sections">
+    <a href="#download" class="dl" data-download>⬇ Download</a>
+    <a href="#programs">Programs</a><a href="#features">Features</a><a href="#install">How to Install</a><a href="#faq">FAQ</a>
+  </nav>
+</header>
+
+<main class="public-view" id="top">
+  <section class="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-inner">
+      <span class="badge"><span class="dot"></span><span id="heroBadge"></span><span class="eq"><i></i><i></i><i></i><i></i></span></span>
+      <h1 id="heroTitle"></h1>
+      <p class="lede" id="heroText"></p>
+      <div class="cta-row">
+        <button class="btn btn-gold btn-shine" data-download>▶ <span id="downloadButtonLabel"></span></button>
+        <a class="btn btn-ghost" href="#programs" id="exploreButtonLabel"></a>
+      </div>
+      <div class="trust" id="trustItems"></div>
+      <div class="stats" id="stats"></div>
+    </div>
+  </section>
+
+  <div class="marquee"><div class="marquee-track" id="marquee"></div></div>
+
+  <section id="showcase">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="showcaseTitle"></h2><p id="showcaseNote"></p></div>
+      <div class="tv-frame reveal"><div class="tv-screen" id="tvScreen"></div><div class="tv-caption" id="tvCaption"></div></div>
+      <div class="tv-tools">
+        <button class="btn btn-ghost" id="tvToggle" style="padding:8px 16px;font-size:14px">⏸ Pause</button>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+  </section>
+
+  <section id="promo">
+    <div class="wrap">
+      <div class="sec-head"><h2>Watch LifeTV</h2></div>
+      <div class="promo-frame reveal"><div class="promo-screen" id="promoScreen"></div><div class="promo-caption" id="promoCaption"></div></div>
+      <div class="promo-bars" id="promoBars" role="tablist" aria-label="Promo frames"></div>
+      <div class="promo-tools">
+        <button class="btn btn-ghost" id="promoToggle" style="padding:8px 16px;font-size:14px">⏸ Pause</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="programs">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="programsTitle"></h2><p id="programsText"></p></div>
+      <div class="chips" id="filterChips"></div>
+      <div class="grid" id="programGrid"></div>
+      <p id="alsoInside" style="color:var(--muted);margin-top:22px"></p>
+    </div>
+  </section>
+
+  <section id="episodes" style="background:var(--bg2)">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="episodesTitle"></h2></div>
+      <div class="grid" id="episodeGrid"></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="featuresTitle"></h2><p id="featuresText"></p></div>
+      <div class="grid" id="featureGrid"></div>
+    </div>
+  </section>
+
+  <section id="install" style="background:var(--bg2)">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="installTitle"></h2><p id="installText"></p></div>
+      <div class="grid" id="stepGrid"></div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <div class="dl-card reveal">
+        <img class="dl-icon" src="/assets/lifetv-mark.png" alt="LifeTV app icon" onerror="this.style.display='none'">
+        <h2 id="downloadTitle" style="font-size:clamp(26px,4vw,38px)"></h2>
+        <p id="downloadText" style="color:var(--muted);margin:12px 0 22px"></p>
+        <button class="btn btn-gold btn-shine" data-download>▶ <span id="downloadButtonLabel2"></span></button>
+        <p id="downloadNote" style="color:var(--muted);font-size:14px;margin-top:14px"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="faqTitle"></h2></div>
+      <div class="faq" id="faqList"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="public-view">
+  <div class="wrap">
+    <p><strong style="color:var(--text)">LifeTV</strong> — <span id="footerText"></span></p>
+    <p style="margin-top:10px"><a href="#top">Back to top ↑</a> &nbsp;·&nbsp; <a href="#/admin">Admin</a></p>
+  </div>
+</footer>
+
+<div class="sticky-dl" id="stickyDl">
+  <img src="/assets/lifetv-mark.png" alt="LifeTV" onerror="this.style.display='none'">
+  <button class="btn btn-gold btn-shine" data-download>▶ Download LifeTV</button>
+</div>
+
+<div class="modal" id="dlModal">
+  <div class="modal-box">
+    <h2>Install LifeTV</h2>
+    <ol id="installSteps"></ol>
+    <div id="playStoreBox"></div>
+    <button class="btn btn-gold" id="dlClose" style="width:100%">Got it</button>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="admin-view">
+  <div class="admin-head"><div class="row">
+    <a class="brand" href="#top"><img src="/assets/lifetv-mark.png" alt="LifeTV logo" onerror="this.style.display='none'"> LifeTV Admin</a>
+    <div class="row"><button type="button" class="theme-switch" id="themeSwitchHead" role="switch" aria-checked="false" aria-label="Dark mode" style="display:none"><span class="track"><span class="knob">☀</span></span><span class="theme-label">Light</span></button><a class="btn btn-ghost" href="#" id="adminBack">← View page</a></div>
+  </div></div>
+  <div class="admin-shell">
+    <div class="panel narrow" id="authPanel">
+      <h2 id="authTitle">Admin login</h2>
+      <p class="sub" id="authSub">Log in to edit the LifeTV page.</p>
+      <div class="msg" id="authMsg"></div>
+      <div class="field" id="currentPwField" style="display:none"><label>Current password</label><input type="password" id="currentPw" autocomplete="current-password"></div>
+      <div class="field"><label id="pwLabel">Password</label><input type="password" id="adminPw" autocomplete="current-password"></div>
+      <div class="field" id="confirmField" style="display:none"><label>Confirm new password</label><input type="password" id="adminPw2" autocomplete="new-password"></div>
+      <button class="btn btn-gold" id="authBtn" style="width:100%">Log in</button>
+      <p class="sub" style="margin-top:14px"><a href="#" id="adminBack2">← Back to the page</a></p>
+    </div>
+
+    <div id="editorPanel" style="display:none">
+      <div class="edit-intro">
+        <h2>Ano ang gusto mong i-edit?</h2>
+        <p>Pumili lang sa ibaba — bubuksan agad ang tamang bahagi. Ayusin ang order gamit ang ↑ ↓ (o ← → sa photos) — ganun din ang lalabas sa page. Pag tapos, pindutin ang Save changes sa ibaba.</p>
+        <div class="edit-steps"><span><b>1.</b> Pumili ng bahagi sa itaas.</span><span><b>2.</b> Ayusin ang order, text at photo.</span><span><b>3.</b> I-save gamit ang button sa ibaba.</span></div>
+        <div class="last-saved" id="lastSaved"></div>
+      </div>
+      <div class="edit-cards" id="editCards"></div>
+      <div class="quick-jump" id="quickJump" aria-label="Editor sections"></div>
+      <div class="msg" id="editMsg"></div>
+      <div id="editorFields"></div>
+      <div class="save-bar"><div class="inner">
+        <span class="status" id="saveStatus" aria-live="polite"></span>
+        <button class="btn btn-gold btn-shine" id="saveBtn">Save changes</button>
+        <button class="btn btn-ghost" id="changePwBtn">Change password</button>
+        <button class="btn btn-ghost" id="backupBtn">Download content JSON</button>
+        <button class="btn btn-ghost" id="logoutBtn">Log out</button>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+window.__LIFETV_STATIC_CONTENT__ = {"alsoInside": ["Prayer Power", "Apostle's Take", "Chords of Mercy", "Oras Ng Katotohanan Classics", "Live Services"], "downloadButtonLabel": "Download for Android TV", "downloadNote": "Android TV \u00b7 Google TV \u00b7 Phone & Tablet", "downloadText": "Free to download and free to watch. For Android TV & Google TV \u2014 phones and tablets work too.", "downloadTitle": "Get LifeTV for your TV", "episodes": [{"description": "Sa kabundukan ng Puray, Rodriguez, Rizal \u2014 tatlong oras na paglalakad sa matarik at maputik na daan, may isang manggagawa na handang magsakripisyo para marating ang mga kapatid.", "duration": "18m", "isNew": true, "photo": {"blobKey": "", "builtin": "hero-bundok", "label": "Bundok ng Pag-Asa"}, "program": "Exploits of Faith", "title": "Bundok ng Pag-Asa"}, {"description": "Sa mundong maraming landas na maaaring tahakin, pinili nilang unahin na ipagamit sa Dios ang kanilang buhay, talento, at propesyon para sa mas dakilang layunin \u2014 ang misyon ng Dios.", "duration": "31m", "isNew": true, "photo": {"blobKey": "", "builtin": "prog-henerasyon", "label": "Henerasyon para sa Dios"}, "program": "Exploits of Faith", "title": "Henerasyon para sa Dios"}, {"description": "Madalas ilarawan ang mga kababaihan bilang mahihina, subalit marami ang nakapagpakita ng husay at galing \u2014 at sa pananampalataya, kaya nilang ipakita ang tibay at lakas.", "duration": "25m", "isNew": true, "photo": {"blobKey": "", "builtin": "prog-kababaihan", "label": "Kababaihan sa Pananampalataya"}, "program": "Exploits of Faith", "title": "Kababaihan sa Pananampalataya"}], "episodesTitle": "Featured episodes", "exploreButtonLabel": "Explore Programs", "faqTitle": "Questions", "faqs": [{"answer": "Yes. LifeTV is free to download and free to watch \u2014 services, crusades, and programs are available to everyone, with no subscription.", "question": "Is LifeTV free?"}, {"answer": "No. The app plays everything as a guest. Install it, open it, and press play \u2014 there's no sign-up step.", "question": "Do I need an account to watch?"}, {"answer": "LifeTV is made for Android TV and Google TV, and it also installs on Android phones and tablets. It's designed for TV remote (D-pad) navigation on the big screen.", "question": "What devices does it work on?"}, {"answer": "Yes. When a service or broadcast is on air, open the Live section from the side menu to watch it as it happens. Past broadcasts remain available on demand.", "question": "Can I watch services live?"}, {"answer": "Open any program and add it to My List, or tap the heart to keep it under Loved. Your Continue Watching row also remembers where you stopped.", "question": "How do I save a program for later?"}, {"answer": "Oras Ng Katotohanan with Apostle Jonathan S. Ferriol, Exploits of Faith documentaries, Home Free Global Crusade 2026, 4th Watch News, Prayer Power, Apostle's Take, Chords of Mercy, and more \u2014 in Tagalog and English.", "question": "What programs are available?"}], "features": [{"description": "Join services and broadcasts as they happen with the Live view \u2014 one click from the home screen when a service is on air.", "icon": "\ud83d\udce1", "title": "Watch live"}, {"description": "Stopped in the middle of a crusade or episode? Pick up right where you left off, automatically.", "icon": "\u23f5", "title": "Continue watching"}, {"description": "Tap the heart on any program to save it to your Loved list, so the family's favorites are always easy to find.", "icon": "\u2665", "title": "Loved & My List"}, {"description": "Find a program by title, topic, or speaker \u2014 from \u201cBundok ng Pag-Asa\u201d to the latest Home Free crusade.", "icon": "\ud83d\udd0d", "title": "Search in seconds"}, {"description": "Full D-pad navigation designed for Android TV and Google TV \u2014 every button reachable from the couch, no mouse needed.", "icon": "\ud83c\udfae", "title": "Made for your remote"}, {"description": "Install and watch right away as a guest. No sign-up, no subscription \u2014 just open LifeTV and press play.", "icon": "\u2713", "title": "No account needed"}], "featuresText": "Open the app, pick a program with your remote, and watch. No menus to fight with, no account to create.", "featuresTitle": "Built for the big screen, simple for everyone", "footerText": "Services & programs of the PMCC (Pentecostal Missionary Church of Christ) 4th Watch.", "heroBadge": "Live & on-demand \u00b7 PMCC 4th Watch", "heroPhoto": {"blobKey": "", "builtin": "hero-bundok", "label": "Bundok ng Pag-Asa \u2014 Exploits of Faith"}, "heroClarity": "malinaw", "heroAnimate": true, "heroText": "LifeTV brings worship services, crusades, and faith programs from the Pentecostal Missionary Church of Christ (4th Watch) straight to your living room \u2014 watch live as it happens, or catch up anytime.", "heroTitle": "Church, right on your TV.", "installText": "LifeTV runs on Android TV and Google TV. It also installs on Android phones and tablets.", "installTitle": "On your TV in about a minute", "playStoreUrl": "", "programs": [{"category": "Teaching", "description": "Timeless truths from the Word of God with Apostle Jonathan S. Ferriol \u2014 including episodes like \u201cThe Preparation of God's People.\u201d", "name": "Oras Ng Katotohanan", "photo": {"blobKey": "", "builtin": "prog-oras", "label": "Oras Ng Katotohanan"}}, {"category": "Documentary", "description": "Real stories of faith from the field \u2014 10 programs of documentaries following ministers and brethren wherever the mission leads.", "name": "Exploits of Faith", "photo": {"blobKey": "", "builtin": "prog-exploits", "label": "Exploits of Faith"}}, {"category": "Crusade", "description": "The Saved. Healed. Delivered. Tour \u2014 full crusade services from around the world, including the New York gathering (4h 33m).", "name": "Home Free Global Crusade 2026", "photo": {"blobKey": "", "builtin": "prog-homefree", "label": "Home Free Global Crusade 2026"}}, {"category": "News", "description": "Stories and highlights from across the 4th Watch nation \u2014 celebrations, gatherings, and updates from local churches worldwide.", "name": "4th Watch News", "photo": {"blobKey": "", "builtin": "prog-news", "label": "4th Watch News"}}], "programsText": "Teaching, documentaries, global crusades, and church news \u2014 in Tagalog and English, for the whole family.", "programsTitle": "Programs you'll find inside", "showcase": [{"blobKey": "", "builtin": "screen-oras", "label": "Oras Ng Katotohanan"}, {"blobKey": "", "builtin": "hero-bundok", "label": "Bundok ng Pag-Asa"}, {"blobKey": "", "builtin": "screen-homefree", "label": "Home Free 2026"}, {"blobKey": "", "builtin": "screen-news", "label": "4th Watch News"}, {"blobKey": "", "builtin": "screen-henerasyon", "label": "Henerasyon para sa Dios"}], "showcaseNote": "Actual screenshots from the LifeTV app. It plays on its own \u2014 or tap a thumbnail to preview a screen.", "showcaseTitle": "See it on TV", "stats": [{"label": "Programs & channels", "value": "9+"}, {"label": "Languages \u00b7 Tagalog & English", "value": "2"}, {"label": "Free \u00b7 No account", "value": "100%"}], "steps": [{"description": "From your Android TV or Google TV home screen, open the Google Play Store app.", "title": "Open Google Play on your TV"}, {"description": "Use search and look for the LifeTV icon \u2014 the blue-and-green leaf. Select the app by PMCC 4th Watch.", "title": "Search for LifeTV"}, {"description": "Press Install, then open LifeTV from your apps row. No account needed \u2014 press play and enjoy the service together.", "title": "Install, open, and watch"}], "trustItems": ["Free to watch", "No account needed", "Made for your TV remote"], "theme": "light"};
+(function(){
+  var origFetch = window.fetch.bind(window);
+  window.fetch = function(url, opts){
+    var u = String(url);
+    if(u.indexOf('/api/content') === 0 && !(opts && opts.method === 'POST')){
+      return Promise.resolve(new Response(JSON.stringify({content: window.__LIFETV_STATIC_CONTENT__}), {headers:{'Content-Type':'application/json'}}));
+    }
+    if(u.indexOf('/api/admin/status') === 0){
+      return Promise.resolve(new Response(JSON.stringify({loggedIn:false, hasPassword:false}), {headers:{'Content-Type':'application/json'}}));
+    }
+    return origFetch(url, opts);
+  };
+})();
+</script>
+<script>
+let CONTENT=null, TOKEN=localStorage.getItem('lifetv-admin-token')||'';
+let tvIndex=0, tvTimer=null, tvPaused=false, currentFilter='All';
+let promoIndex=0, promoTimer=null, promoPlaying=true, promoElapsed=0, promoVisible=true;
+const PROMO_FRAME_MS=5200;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function photoUrl(p){if(!p)return'';if(p.url)return p.url;if(p.blobKey)return '/uploads/'+p.blobKey;return '/assets/bundok.png';}
+async function api(path,opts){const r=await fetch(path,opts);return r.json();}
+async function loadContent(){const d=await api('/api/content');CONTENT=d.content;render();}
+function applyHeroBackground(){
+  // v10: clarity preset + animation switch, saved in CONTENT (default Malinaw, on).
+  const c=CONTENT;
+  if(!c.heroClarity||!['mahina','malinaw','pinakamalinaw'].includes(c.heroClarity))c.heroClarity='malinaw';
+  if(typeof c.heroAnimate!=='boolean')c.heroAnimate=true;
+  document.body.dataset.heroClarity=c.heroClarity;
+  document.body.dataset.heroAnimate=c.heroAnimate?'on':'off';
+}
+function render(){
+  const c=CONTENT;
+  if(!c.theme||(c.theme!=='dark'&&c.theme!=='light'))c.theme='light';
+  applyTheme(effectiveTheme()); applyHeroBackground(); pendingTheme=null;
+  $('#heroBadge').textContent=c.heroBadge;
+  $('#heroBg').style.backgroundImage=`url('${photoUrl(c.heroPhoto)}')`;
+  $('#heroTitle').innerHTML=c.heroTitle.split(' ').map((w,i)=>`<span class="w" style="animation-delay:${i*110}ms">${esc(w)}</span>`).join(' ');
+  $('#heroText').textContent=c.heroText;
+  $('#downloadButtonLabel').textContent=c.downloadButtonLabel;
+  $('#downloadButtonLabel2').textContent=c.downloadButtonLabel;
+  $('#exploreButtonLabel').textContent=c.exploreButtonLabel;
+  $('#trustItems').innerHTML=c.trustItems.map(t=>`<span>${esc(t)}</span>`).join('');
+  $('#stats').innerHTML=c.stats.map(s=>`<div class="stat"><b data-count="${esc(s.value)}">0</b><span>${esc(s.label)}</span></div>`).join('');
+  const mq=[...c.programs.map(p=>p.name),...c.alsoInside];
+  $('#marquee').innerHTML=(mq.concat(mq)).map(n=>`<span>${esc(n)} <b>✦</b></span>`).join('');
+  if(tvIndex>=c.showcase.length)tvIndex=0;
+  $('#showcase').style.display=c.showcase.length?'':'none';
+  $('#showcaseTitle').textContent=c.showcaseTitle;
+  $('#showcaseNote').textContent=c.showcaseNote;
+  $('#tvScreen').innerHTML=c.showcase.map((s,i)=>`<img src="${photoUrl(s)}" alt="${esc(s.label)}" class="${i===tvIndex?'on':''}">`).join('');
+  $('#tvCaption').textContent=c.showcase[tvIndex]?.label||'';
+  $('#thumbs').innerHTML=c.showcase.map((s,i)=>`<img src="${photoUrl(s)}" alt="${esc(s.label)}" data-i="${i}" class="${i===tvIndex?'on':''}" role="button" aria-label="${esc(s.label)}">`).join('');
+  // v14 promo video: same 5 screenshots, cinematic trailer pacing (5.2s/frame).
+  if(promoIndex>=c.showcase.length)promoIndex=0;
+  $('#promo').style.display=c.showcase.length?'':'none';
+  $('#promoScreen').innerHTML=c.showcase.map((s,i)=>`<img src="${photoUrl(s)}" alt="${esc(s.label)}" class="${i===promoIndex?'on':''}">`).join('');
+  $('#promoCaption').textContent=c.showcase[promoIndex]?.label||'';
+  $('#promoBars').innerHTML=c.showcase.map((s,i)=>`<button type="button" class="promo-bar" data-i="${i}" aria-label="${esc(s.label)}"><i style="width:${i<promoIndex?100:(i===promoIndex?(promoElapsed/PROMO_FRAME_MS*100):0)}%"></i></button>`).join('');
+  document.querySelectorAll('#promoBars .promo-bar').forEach(b=>b.onclick=()=>{showPromo(+b.dataset.i);});
+  startPromo();
+  $('#programsTitle').textContent=c.programsTitle;
+  $('#programsText').textContent=c.programsText;
+  const cats=['All',...new Set(c.programs.map(p=>p.category))];
+  $('#filterChips').innerHTML=cats.map(cat=>`<button class="chip ${cat===currentFilter?'on':''}" data-cat="${esc(cat)}">${esc(cat)}</button>`).join('');
+  const list=c.programs.filter(p=>currentFilter==='All'||p.category===currentFilter);
+  $('#programGrid').innerHTML=list.map(p=>`<article class="card reveal in"><div class="imgwrap"><img src="${photoUrl(p.photo)}" alt="${esc(p.name)}"></div><div class="card-body"><span class="tag">${esc(p.category)}</span><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p></div></article>`).join('');
+  $('#alsoInside').textContent='Also inside: '+c.alsoInside.join(' · ');
+  $('#episodesTitle').textContent=c.episodesTitle;
+  $('#episodeGrid').innerHTML=c.episodes.map(e=>`<article class="card reveal in"><div class="imgwrap"><img src="${photoUrl(e.photo)}" alt="${esc(e.title)}"></div><div class="card-body"><h3>${esc(e.title)}</h3><p>${esc(e.description)}</p><div class="ep-meta">${e.isNew?'<span class="new">NEW</span>':''}<span>${esc(e.program)}</span><span class="dur">${esc(e.duration)}</span></div></div></article>`).join('');
+  $('#featuresTitle').textContent=c.featuresTitle;
+  $('#featuresText').textContent=c.featuresText;
+  $('#featureGrid').innerHTML=c.features.map(f=>`<article class="card reveal in"><div class="card-body"><div class="feat">${esc(f.icon)}</div><h3>${esc(f.title)}</h3><p>${esc(f.description)}</p></div></article>`).join('');
+  $('#installTitle').textContent=c.installTitle;
+  $('#installText').textContent=c.installText;
+  $('#stepGrid').innerHTML=c.steps.map((s,i)=>`<article class="card reveal in"><div class="card-body"><div class="step-num">${i+1}</div><h3>${esc(s.title)}</h3><p>${esc(s.description)}</p></div></article>`).join('');
+  $('#downloadTitle').textContent=c.downloadTitle;
+  $('#downloadText').textContent=c.downloadText;
+  $('#downloadNote').textContent=c.downloadNote;
+  $('#faqTitle').textContent=c.faqTitle;
+  $('#faqList').innerHTML=c.faqs.map(f=>`<div class="faq-item"><button class="faq-q">${esc(f.question)}<span class="chev">⌄</span></button><div class="faq-a">${esc(f.answer)}</div></div>`).join('');
+  $('#footerText').textContent=c.footerText;
+  $('#installSteps').innerHTML=c.steps.map(s=>`<li><strong>${esc(s.title)}</strong> — ${esc(s.description)}</li>`).join('');
+  $('#playStoreBox').innerHTML=c.playStoreUrl?`<p style="margin-bottom:14px"><a class="btn btn-gold" href="${esc(c.playStoreUrl)}" target="_blank" rel="noopener" style="width:100%">Open in Google Play</a></p>`:`<p style="color:var(--muted);margin-bottom:14px">No Play Store link set yet — search “LifeTV” in Google Play on your TV.</p>`;
+  bindPublic();
+  countUpStats();
+}
+function countUpStats(){
+  document.querySelectorAll('#stats [data-count]').forEach(el=>{
+    const raw=el.dataset.count, num=parseInt(raw,10)||0, suffix=raw.replace(/^[0-9]+/,'');
+    const o=new IntersectionObserver(es=>es.forEach(e=>{
+      if(!e.isIntersecting)return; o.disconnect();
+      const t0=performance.now();
+      (function tick(t){const p=Math.min(1,(t-t0)/1400);el.textContent=Math.round(num*(0.3+0.7*p))+suffix;if(p<1)requestAnimationFrame(tick);})(t0);
+    }),{threshold:0.3});
+    o.observe(el);
+  });
+}
+function showTv(i){if(!CONTENT.showcase.length)return;tvIndex=(i+CONTENT.showcase.length)%CONTENT.showcase.length;
+  document.querySelectorAll('#tvScreen img').forEach((im,j)=>im.classList.toggle('on',j===tvIndex));
+  document.querySelectorAll('#thumbs img').forEach((im,j)=>im.classList.toggle('on',j===tvIndex));
+  $('#tvCaption').textContent=CONTENT.showcase[tvIndex].label;}
+function startTv(){clearInterval(tvTimer);if(!tvPaused&&CONTENT.showcase.length)tvTimer=setInterval(()=>showTv(tvIndex+1),4500);}
+function showPromo(i){if(!CONTENT.showcase.length)return;promoIndex=(i+CONTENT.showcase.length)%CONTENT.showcase.length;promoElapsed=0;
+  document.querySelectorAll('#promoScreen img').forEach((im,j)=>{im.classList.toggle('on',j===promoIndex);if(j===promoIndex){im.style.animation='none';void im.offsetWidth;im.style.animation='';}});
+  $('#promoCaption').textContent=CONTENT.showcase[promoIndex].label;
+  document.querySelectorAll('#promoBars .promo-bar i').forEach((f,j)=>{f.style.width=j<promoIndex?'100%':'0';});}
+function startPromo(){clearInterval(promoTimer);if(!promoPlaying||!promoVisible||!CONTENT.showcase.length)return;promoTimer=setInterval(()=>{promoElapsed+=100;const fill=document.querySelector('#promoBars .promo-bar:nth-child('+(promoIndex+1)+') i');if(fill)fill.style.width=Math.min(100,promoElapsed/PROMO_FRAME_MS*100)+'%';if(promoElapsed>=PROMO_FRAME_MS)showPromo(promoIndex+1);},100);}
+function bindPublic(){
+  document.querySelectorAll('#thumbs img').forEach(el=>el.onclick=()=>{showTv(+el.dataset.i);tvPaused=true;$('#tvToggle').textContent='▶ Play';startTv();});
+  document.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{currentFilter=ch.dataset.cat;render();});
+  document.querySelectorAll('.faq-q').forEach(q=>q.onclick=()=>q.parentElement.classList.toggle('open'));
+  document.querySelectorAll('.reveal').forEach(el=>{const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){el.classList.add('in');o.disconnect();}}));o.observe(el);setTimeout(()=>el.classList.add('in'),2500);});
+  // v14: promo plays only while visible on screen.
+  const promoEl=document.getElementById('promo');
+  if(promoEl){const po=new IntersectionObserver(es=>es.forEach(e=>{promoVisible=e.isIntersecting;if(promoVisible)startPromo();else clearInterval(promoTimer);}),{threshold:0.25});po.observe(promoEl);}
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-download]')){e.preventDefault();$('#dlModal').classList.add('open');updateSticky();}
+});
+$('#dlClose').onclick=()=>{$('#dlModal').classList.remove('open');updateSticky();};
+$('#dlModal').onclick=e=>{if(e.target.id==='dlModal'){e.target.classList.remove('open');updateSticky();}};
+$('#tvToggle').onclick=()=>{tvPaused=!tvPaused;$('#tvToggle').textContent=tvPaused?'▶ Play':'⏸ Pause';startTv();};
+$('#promoToggle').onclick=()=>{promoPlaying=!promoPlaying;$('#promoToggle').textContent=promoPlaying?'⏸ Pause':'▶ Play';if(promoPlaying)startPromo();else clearInterval(promoTimer);};
+function updateSticky(){
+  const h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+  const p=max>0?h.scrollTop/max:0;
+  $('#progress').style.width=(p*100)+'%';
+  const modalOpen=$('#dlModal').classList.contains('open');
+  $('#stickyDl').classList.toggle('show', p>0.1 && !modalOpen && !document.body.classList.contains('admin'));
+  // v14 savvia: gentle hero parallax, desktop only, never on reduced-motion.
+  if(window.innerWidth>=640&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const hi=document.querySelector('.hero-inner');
+    if(hi)hi.style.transform='translateY('+Math.min(60,window.scrollY*0.06)+'px)';
+  }
+}
+window.addEventListener('scroll',updateSticky,{passive:true});
+
+/* ---------- v9 THEME: admin switch auto-saves (instant sync to the public page).
+   v9: NO public switch — the public page always follows the saved content.theme
+   set in the admin; there is no visitor override. ---------- */
+let pendingTheme=null; // kept for the Save flow; admin theme is auto-saved, so it stays null
+function currentTheme(){return CONTENT?((CONTENT.theme==='dark')?'dark':'light'):'light';}
+function effectiveTheme(){if(pendingTheme)return pendingTheme;return currentTheme();}
+function applyTheme(t){document.body.dataset.theme=t;}
+function syncThemeSwitches(){
+  const t=effectiveTheme();
+  document.querySelectorAll('.theme-switch').forEach(sw=>{
+    const dark=t==='dark';
+    sw.setAttribute('aria-checked',dark?'true':'false');
+    const knob=sw.querySelector('.knob'); if(knob)knob.textContent=dark?'🌙':'☀';
+    const lab=sw.querySelector('.theme-label'); if(lab)lab.textContent=dark?'Dark':'Light';
+  });
+  const now=document.getElementById('themeNow');
+  if(now)now.textContent='Kasalukuyang mode: '+(t==='dark'?'Dark (madilim na deep-navy)':'Light (maliwanag)')+' — naka-save na ito, kaya pati public landing page ay '+(t==='dark'?'Dark':'Light')+' na rin.';
+}
+async function setTheme(t){ // admin switch: apply + auto-save ONLY the theme via /api/theme
+  pendingTheme=null; if(CONTENT)CONTENT.theme=t; applyTheme(t); syncThemeSwitches();
+  const saved=document.getElementById('themeSaved');
+  if(saved)saved.textContent=(t==='dark'?'Dark mode saved — the public landing page is now Dark too.':'Light mode saved — the public landing page is now Light too.');
+  setSaveStatus('✓ Theme saved');
+  try{
+    const r=await api('/api/theme',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TOKEN,theme:t})});
+    if(!r.ok&&saved)saved.textContent='Theme preview lang — hindi na-auto-save ('+(r.error||'failed')+'). Pindutin ang Save changes.';
+  }catch(e){ if(saved)saved.textContent='Theme preview lang — hindi na-auto-save. Pindutin ang Save changes.'; }
+}
+function toggleTheme(){setTheme(document.body.dataset.theme==='dark'?'light':'dark');} // admin switch (v9: no public switch, so no togglePublicTheme)
+
+/* ---------- ADMIN ---------- */
+function isAdmin(){return location.hash==='#/admin';}
+function showMsg(id,txt,ok){const m=$(id);m.textContent=txt;m.className='msg '+(ok?'ok':'err');}
+function setSaveStatus(txt){const s=$('#saveStatus');if(s)s.textContent=txt||'';}
+async function checkAdmin(){
+  const s=await api('/api/admin/status'+(TOKEN?`?token=${TOKEN}`:''));
+  if(isAdmin()){
+    document.body.classList.add('admin');
+    applyTheme(effectiveTheme()); syncThemeSwitches();
+    // v9: the admin header switch shows ONLY after login — never on the login page.
+    const headSw=document.getElementById('themeSwitchHead');
+    if(headSw)headSw.style.display=s.loggedIn?'':'none';
+    if(s.loggedIn){$('#authPanel').style.display='none';$('#editorPanel').style.display='block';buildEditor();}
+    else{
+      $('#authPanel').style.display='block';$('#editorPanel').style.display='none';
+      $('#authTitle').textContent=s.hasPassword?'Admin login':'Create your admin password';
+      $('#authSub').textContent=s.hasPassword?'Log in to edit the LifeTV page.':'No password is set yet — create one now (at least 6 characters). Keep it safe; only you will use it on this computer.';
+      $('#authBtn').textContent=s.hasPassword?'Log in':'Create password';
+      $('#confirmField').style.display=s.hasPassword?'none':'block';
+      $('#currentPwField').style.display='none';
+      $('#pwLabel').textContent=s.hasPassword?'Password':'New password';
+    }
+  }else{document.body.classList.remove('admin'); pendingTheme=null; applyTheme(effectiveTheme()); syncThemeSwitches();}
+  updateSticky();
+}
+window.addEventListener('hashchange',checkAdmin);
+$('#adminBack').onclick=e=>{e.preventDefault();location.hash='';};
+document.getElementById('themeSwitchHead').onclick=()=>toggleTheme();
+$('#adminBack2').onclick=e=>{e.preventDefault();location.hash='';};
+$('#authBtn').onclick=async()=>{
+  const pw=$('#adminPw').value, pw2=$('#adminPw2').value;
+  const st=await api('/api/admin/status'+(TOKEN?`?token=${TOKEN}`:''));
+  if($('#currentPwField').style.display!=='none'){
+    const r=await api('/api/admin/change-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TOKEN,currentPassword:$('#currentPw').value,newPassword:pw})});
+    showMsg('#authMsg',r.ok?'Password changed.':(r.error||'Failed.'),r.ok);
+    if(r.ok){$('#currentPwField').style.display='none';$('#confirmField').style.display='none';$('#authBtn').textContent='Log in';}
+    return;
+  }
+  if(!st.hasPassword){
+    if(pw.length<6){showMsg('#authMsg','Password must be at least 6 characters.',false);return;}
+    if(pw!==pw2){showMsg('#authMsg','Passwords do not match.',false);return;}
+    const r=await api('/api/admin/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});
+    if(r.ok){TOKEN=r.token;localStorage.setItem('lifetv-admin-token',TOKEN);checkAdmin();}
+    else showMsg('#authMsg',r.error||'Failed.',false);
+  }else{
+    const r=await api('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});
+    if(r.ok){TOKEN=r.token;localStorage.setItem('lifetv-admin-token',TOKEN);checkAdmin();}
+    else showMsg('#authMsg',r.error||'Failed.',false);
+  }
+};
+$('#changePwBtn').onclick=()=>{$('#editorPanel').style.display='none';$('#authPanel').style.display='block';
+  $('#authTitle').textContent='Change admin password';$('#authSub').textContent='Enter your current password, then a new one.';
+  $('#currentPwField').style.display='block';$('#confirmField').style.display='block';$('#authBtn').textContent='Change password';};
+$('#logoutBtn').onclick=async()=>{await api('/api/admin/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TOKEN})});TOKEN='';localStorage.removeItem('lifetv-admin-token');location.hash='';checkAdmin();};
+$('#backupBtn').onclick=()=>{const blob=new Blob([JSON.stringify(CONTENT,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lifetv-content.json';a.click();};
+$('#saveBtn').onclick=async()=>{
+  if(pendingTheme)CONTENT.theme=pendingTheme;
+  setSaveStatus('Saving…');
+  const r=await api('/api/content',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TOKEN,content:CONTENT})});
+  showMsg('#editMsg',r.ok?'Saved! The public page now shows your changes.':(r.error||'Save failed.'),r.ok);
+  setSaveStatus(r.ok?'✓ Saved':'Save failed — try again.');
+  if(r.ok){render();localStorage.setItem('lifetv-last-saved',new Date().toLocaleString());const ls=document.getElementById('lastSaved');if(ls)ls.textContent='Huling na-save: '+localStorage.getItem('lifetv-last-saved');}
+};
+function photoField(label,photo){
+  return `<div class="field"><label>${esc(label)} photo</label><div class="photo-field"><img src="${photoUrl(photo)}" alt="${esc(label)}"><input type="file" accept="image/jpeg,image/png,image/webp" data-photo></div></div>`;
+}
+function edSec(title,inner,open){
+  return `<div class="ed-sec ${open?'open':''}"><button type="button" class="ed-sec-h">${esc(title)}<span class="chev">⌄</span></button><div class="ed-sec-b">${inner}</div></div>`;
+}
+let openSec='background';
+const SECTIONS=[
+ {id:'appearance',icon:'🌗',title:'Appearance',hint:'Dark o Light mode ng buong page — auto-save agad, pati public page',count:()=>((CONTENT.theme||'light')==='dark'?'Dark':'Light')+' mode'},
+ {id:'background',icon:'🖼️',title:'Background',hint:'Front page background photo — palitan ang photo, ayusin ang linaw, at i-on/off ang animation',count:()=>({mahina:'Mahina',malinaw:'Malinaw',pinakamalinaw:'Pinakamalinaw'}[CONTENT.heroClarity||'malinaw'])+' · '+(CONTENT.heroAnimate===false?'Animation off':'Animation on')},
+ {id:'hero',icon:'🏠',title:'Hero',hint:'Headline, buttons at stats sa pinaka-itaas (ang background photo ay nasa Background section)',count:()=>CONTENT.stats.length+' stats'},
+ {id:'showcase',icon:'📺',title:'TV Photos',hint:'Mga screenshot na umiikot sa TV — ayusin ang order dito',count:()=>CONTENT.showcase.length+' photos'},
+ {id:'programs',icon:'🎬',title:'Programs',hint:'Listahan ng programs at ang “Also inside” chips',count:()=>CONTENT.programs.length+' programs'},
+ {id:'episodes',icon:'▶️',title:'Episodes',hint:'Featured episodes na may photo, title at synopsis',count:()=>CONTENT.episodes.length+' episodes'},
+ {id:'features',icon:'✨',title:'Features',hint:'Mga dahilan kung bakit maganda ang LifeTV',count:()=>CONTENT.features.length+' features'},
+ {id:'install',icon:'📥',title:'Install Steps',hint:'Hakbang-hakbang kung paano i-install sa TV',count:()=>CONTENT.steps.length+' steps'},
+ {id:'download',icon:'⬇️',title:'Download',hint:'Download section at Google Play link',count:()=>CONTENT.playStoreUrl?'May Play link':'Walang Play link pa'},
+ {id:'faq',icon:'❓',title:'FAQ & Footer',hint:'Mga tanong-sagot at text sa pinaka-ibaba',count:()=>CONTENT.faqs.length+' questions'},
+ {id:'password',icon:'🔒',title:'Password',hint:'Palitan ang admin password',count:()=>'Settings'},
+];
+function moveItem(arr,from,to){if(to<0||to>=arr.length||from===to)return arr;const x=arr.splice(from,1)[0];arr.splice(to,0,x);return arr;}
+function moveBtnsHTML(key,i,len,horiz){
+  const up=horiz?'←':'↑', dn=horiz?'→':'↓';
+  const upT=horiz?'Ilipat pakaliwa / mas maaga':'Ilipat pataas', dnT=horiz?'Ilipat pakanan / mas huli':'Ilipat pababa';
+  return `<span class="move-btns"><button type="button" class="move-btn" data-move="${key}|-1|${i}" ${i===0?'disabled':''} title="${upT}" aria-label="Move ${key} ${horiz?'left':'up'}">${up}</button><button type="button" class="move-btn" data-move="${key}|1|${i}" ${i===len-1?'disabled':''} title="${dnT}" aria-label="Move ${key} ${horiz?'right':'down'}">${dn}</button></span>`;
+}
+function itemHeaderHTML(num,title,key,i,len,horiz){
+  return `<div class="item-header"><span class="num-badge">${num}</span><span class="item-title">${esc(title)||esc(key+' '+(i+1))}</span>${moveBtnsHTML(key,i,len,horiz)}</div>`;
+}
+function photoFieldV3(label,photo,target){
+  const builtinBtn=photo.blobKey?`<button type="button" class="btn btn-ghost" data-use-builtin="${target}" style="padding:6px 12px;font-size:13px">Use built-in photo</button>`:'';
+  return `<div class="field"><label>${esc(label)} photo</label><div class="photo-field"><img src="${photoUrl(photo)}" alt="${esc(label)}"><input type="file" accept="image/jpeg,image/png,image/webp" data-photo-target="${target}"></div><div class="row" style="margin-top:8px">${builtinBtn}</div></div>`;
+}
+function stringListHTML(key,items,addLabel){
+  return `<p class="sec-desc">Gamitin ang ↑ ↓ para ayusin ang pagkakasunod-sunod.</p>`+
+    items.map((v,i)=>`<div class="string-row"><span class="num-badge grey">${i+1}</span><input data-str="${key}" data-i="${i}" value="${esc(v)}">${moveBtnsHTML(key,i,items.length,false)}<button type="button" class="move-btn" data-remove-str="${key}|${i}" title="Remove" style="width:32px;height:32px">✕</button></div>`).join('')+
+    `<button type="button" class="btn btn-ghost" data-add-str="${key}" style="padding:8px 16px;font-size:13px;margin-top:6px">+ ${addLabel}</button>`;
+}
+function jumpTo(id){
+  openSec=id; buildEditor();
+  setTimeout(()=>{const el=document.getElementById('editor-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},60);
+}
+function edSecV3(sec,desc,inner){
+  const open=openSec===sec.id;
+  return `<div class="ed-sec ${open?'open':''}" id="editor-${sec.id}"><button type="button" class="ed-sec-h" data-sec="${sec.id}"><span>${sec.icon} ${esc(sec.title)}</span><span><span style="font-size:12px;color:var(--muted);margin-right:8px">${esc(sec.count())}</span><span class="chev">⌄</span></span></button><div class="ed-sec-b">${desc?`<p class="sec-desc">${desc}</p>`:''}${inner}</div></div>`;
+}
+function buildEditor(){
+  const c=CONTENT;
+  const ls=localStorage.getItem('lifetv-last-saved');
+  const lsEl=document.getElementById('lastSaved'); if(lsEl)lsEl.textContent=ls?('Huling na-save: '+ls):'';
+  document.getElementById('editCards').innerHTML=SECTIONS.map(s=>`<button type="button" class="edit-card" data-jump="${s.id}"><span class="ic">${s.icon}</span><span class="cnt">${esc(s.count())}</span><h3>${esc(s.title)}</h3><p>${esc(s.hint)}</p><div class="go">Buksan at i-edit →</div></button>`).join('');
+  document.getElementById('quickJump').innerHTML=SECTIONS.map(s=>`<button type="button" data-jump="${s.id}" class="${openSec===s.id?'on':''}">${s.icon} ${esc(s.title)}</button>`).join('');
+  document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>jumpTo(b.dataset.jump));
+  const scalar=(key,label,ta)=>`<div class="field"><label>${label}</label>${ta?`<textarea data-k="${key}">${esc(c[key])}</textarea>`:`<input data-k="${key}" value="${esc(c[key])}">`}</div>`;
+  const secById={}; SECTIONS.forEach(s=>secById[s.id]=s);
+  $('#editorFields').innerHTML=
+    edSecV3(secById.appearance,'Piliin ang Dark o Light mode. Pag pinindot mo ang switch, auto-save agad ang theme lang — pati public landing page ay magiging Dark o Light na rin kaagad, nang hindi ginagalaw ang ibang hindi pa naka-save na edits mo. Walang switch sa public page o sa login page — sa loob lang ng admin panel pagkatapos mag-login.',`
+      <button type="button" class="theme-switch large" id="themeSwitchBig" role="switch" aria-checked="false" aria-label="Dark mode"><span>☀ Light</span><span class="track"><span class="knob">☀</span></span><span>🌙 Dark</span></button>
+      <p class="sec-desc" id="themeNow" style="margin-top:12px"></p>
+      <p class="sec-desc" id="themeSaved" style="margin-top:4px"></p>`)
+    + edSecV3(secById.background,'Dito mo inaayos ang background sa front page — makikita mo agad sa live preview sa ibaba kung gaano kalinaw ang Bundok ng Pag-Asa photo at kung gumagalaw ba ito. Pag tapos, pindutin ang Save changes sa ibaba.',`
+      <div class="bg-preview" id="bgPreview"><img src="${photoUrl(c.heroPhoto)}" alt="Background preview"><div class="bg-preview-wash"></div><div class="bg-preview-text"><strong>Church, right on your TV.</strong><span>Live preview — ito ang itsura sa front page</span></div></div>
+      <div class="subhead">A · Background photo</div>
+      ${photoFieldV3('Hero background',c.heroPhoto,'hero')}
+      <div class="subhead">B · Gaano kalinaw?</div>
+      <p class="sec-desc">Piliin kung gaano kalinaw ang background photo sa front page. Default: Malinaw.</p>
+      <div class="preset-row">
+        <button type="button" class="preset-btn ${c.heroClarity==='mahina'?'on':''}" data-clarity-btn="mahina">Mahina<small>Malabo, headline ang bida</small></button>
+        <button type="button" class="preset-btn ${c.heroClarity==='malinaw'?'on':''}" data-clarity-btn="malinaw">Malinaw<small>Kitang-kita ang bundok</small></button>
+        <button type="button" class="preset-btn ${c.heroClarity==='pinakamalinaw'?'on':''}" data-clarity-btn="pinakamalinaw">Pinakamalinaw<small>Pinakamatingkad ang photo</small></button>
+      </div>
+      <div class="subhead">C · Animation</div>
+      <button type="button" class="theme-switch large" id="bgAnimSwitch" role="switch" aria-checked="${c.heroAnimate===false?'false':'true'}" aria-label="Background animation"><span>🎬 Background animation</span><span class="track"><span class="knob">${c.heroAnimate===false?'⏸':'▶'}</span></span><span>${c.heroAnimate===false?'Off':'On'}</span></button>
+      <p class="sec-desc" style="margin-top:12px">Kapag naka-On, dahan-dahang nagzu-zoom at gumagalaw ang background photo, pero nananatiling readable ang headline.</p>`)
+    + edSecV3(secById.hero,'',`
+      <div class="subhead">A · Text at buttons</div>
+      ${scalar('heroTitle','Hero headline')}${scalar('heroText','Hero text',1)}${scalar('heroBadge','Hero badge')}${scalar('downloadButtonLabel','Download button label')}${scalar('exploreButtonLabel','Explore button label')}
+      <div class="subhead">B · Checkmarks at stats</div>
+      ${stringListHTML('trustItems',c.trustItems,'Add checkmark')}
+      <h3 style="margin:18px 0 10px">Stats (number + label) — ayusin ang order</h3>
+      ${c.stats.map((s,i)=>`<div class="string-row"><span class="num-badge grey">${i+1}</span><input data-stat="${i}" data-f="value" value="${esc(s.value)}" style="width:96px;flex:none"><input data-stat="${i}" data-f="label" value="${esc(s.label)}">${moveBtnsHTML('stats',i,c.stats.length,false)}<button type="button" class="move-btn" data-remove-stat="${i}" title="Remove stat" style="width:32px;height:32px">✕</button></div>`).join('')}
+      <button type="button" class="btn btn-ghost" id="addStat" style="padding:8px 16px;font-size:13px;margin-top:10px">+ Add stat</button>
+      <div class="subhead">C · Background photo</div>
+      <p class="sec-desc">Ang background photo ay nasa <button type="button" class="btn btn-ghost" data-jump="background" style="padding:6px 14px;font-size:13px">🖼️ Background section →</button> na — doon mo palitan ang photo, ayusin ang linaw (Mahina / Malinaw / Pinakamalinaw), at i-on/off ang animation.</p>`)
+    + edSecV3(secById.showcase,'Photo order — ganito sila lalabas sa TV. #1 ang unang makikita.',`
+      <div class="order-strip">${c.showcase.map((s,i)=>`<div class="os-item"><img src="${photoUrl(s)}" alt="${esc(s.label)}"><span class="os-num">#${i+1}</span><div class="os-label">${esc(s.label)}</div></div>`).join('')}</div>
+      ${c.showcase.map((s,i)=>`<div class="list-item"><div class="item-header"><span class="num-badge">${i+1}</span><span class="item-title">${esc(s.label)}</span>${moveBtnsHTML('showcase',i,c.showcase.length,true)}</div><div class="field"><label>Screenshot ${i+1} label</label><input data-show-f="label" data-i="${i}" value="${esc(s.label)}"></div>${photoFieldV3('Screenshot '+(i+1),s,'showcase:'+i)}<button type="button" class="btn btn-ghost" data-remove-show="${i}" style="padding:6px 14px;font-size:13px;margin-top:8px">Remove this screenshot</button></div>`).join('')}
+      <button type="button" class="btn btn-ghost" id="addShow" style="padding:8px 16px;font-size:13px">+ Add screenshot</button>`)
+    + edSecV3(secById.programs,'Ayusin ang order gamit ang ↑ ↓ — ganun din ang lalabas sa page, mula una hanggang huli.',`
+      <div class="row" style="margin-bottom:12px"><button type="button" class="btn btn-ghost" id="addProgram" style="padding:8px 16px;font-size:13px">+ Add program</button></div>
+      ${c.programs.map((p,i)=>`<div class="list-item" data-prog="${i}">${itemHeaderHTML(i+1,p.name,'programs',i,c.programs.length,false)}
+      <div class="field"><label>Name</label><input data-prog-f="name" value="${esc(p.name)}"></div>
+      <div class="field"><label>Category (used by the filter buttons)</label><input data-prog-f="category" value="${esc(p.category)}"></div>
+      <div class="field"><label>Description</label><textarea data-prog-f="description">${esc(p.description)}</textarea></div>
+      ${photoFieldV3('Program',p.photo,'prog:'+i)}
+      <button type="button" class="btn btn-ghost" data-remove-prog="${i}" style="padding:6px 14px;font-size:13px">Remove program</button></div>`).join('')}
+      <h3 style="margin:18px 0 10px">Also inside the app</h3>
+      ${stringListHTML('alsoInside',c.alsoInside,'Add name')}`)
+    + edSecV3(secById.episodes,'Ang unang episode ang unang makikita sa page.',`
+      <div class="row" style="margin-bottom:12px"><button type="button" class="btn btn-ghost" id="addEpisode" style="padding:8px 16px;font-size:13px">+ Add episode</button></div>
+      ${c.episodes.map((e,i)=>`<div class="list-item" data-ep="${i}">${itemHeaderHTML(i+1,e.title,'episodes',i,c.episodes.length,false)}
+      <div class="field"><label>Title</label><input data-ep-f="title" value="${esc(e.title)}"></div>
+      <div class="field"><label>Program</label><input data-ep-f="program" value="${esc(e.program)}"></div>
+      <div class="field"><label>Duration</label><input data-ep-f="duration" value="${esc(e.duration)}"></div>
+      <div class="field"><label><input type="checkbox" data-ep-new="${i}" ${e.isNew?'checked':''} style="width:auto;min-height:0"> Show the NEW badge</label></div>
+      <div class="field"><label>Description</label><textarea data-ep-f="description">${esc(e.description)}</textarea></div>
+      ${photoFieldV3('Episode',e.photo,'ep:'+i)}
+      <button type="button" class="btn btn-ghost" data-remove-ep="${i}" style="padding:6px 14px;font-size:13px">Remove episode</button></div>`).join('')}`)
+    + edSecV3(secById.features,'',`
+      <div class="row" style="margin-bottom:12px"><button type="button" class="btn btn-ghost" id="addFeature" style="padding:8px 16px;font-size:13px">+ Add feature</button></div>
+      ${c.features.map((f,i)=>`<div class="list-item" data-feat="${i}">${itemHeaderHTML(i+1,f.title,'features',i,c.features.length,false)}
+      <div class="field"><label>Icon</label><input data-feat-f="icon" value="${esc(f.icon)}" style="width:90px"></div>
+      <div class="field"><label>Title</label><input data-feat-f="title" value="${esc(f.title)}"></div>
+      <div class="field"><label>Description</label><textarea data-feat-f="description">${esc(f.description)}</textarea></div>
+      <button type="button" class="btn btn-ghost" data-remove-feat="${i}" style="padding:6px 14px;font-size:13px">Remove feature</button></div>`).join('')}`)
+    + edSecV3(secById.install,'',`
+      <div class="row" style="margin-bottom:12px"><button type="button" class="btn btn-ghost" id="addStep" style="padding:8px 16px;font-size:13px">+ Add step</button></div>
+      ${c.steps.map((s,i)=>`<div class="list-item" data-step="${i}">${itemHeaderHTML(i+1,s.title,'steps',i,c.steps.length,false)}
+      <div class="field"><label>Step ${i+1} title</label><input data-step-f="title" value="${esc(s.title)}"></div>
+      <div class="field"><label>Step ${i+1} description</label><textarea data-step-f="description">${esc(s.description)}</textarea></div>
+      <button type="button" class="btn btn-ghost" data-remove-step="${i}" style="padding:6px 14px;font-size:13px">Remove step</button></div>`).join('')}`)
+    + edSecV3(secById.download,'',`${scalar('downloadTitle','Download title')}${scalar('downloadText','Download text',1)}${scalar('downloadButtonLabel','Download button label')}${scalar('downloadNote','Download note')}${scalar('playStoreUrl','Google Play link (leave empty if none yet)')}${scalar('exploreButtonLabel','Explore button label')}`)
+    + edSecV3(secById.faq,'',`${scalar('faqTitle','FAQ title')}
+      <div class="row" style="margin-bottom:12px"><button type="button" class="btn btn-ghost" id="addFaq" style="padding:8px 16px;font-size:13px">+ Add question</button></div>
+      ${c.faqs.map((f,i)=>`<div class="list-item" data-faq="${i}">${itemHeaderHTML(i+1,f.question,'faqs',i,c.faqs.length,false)}
+      <div class="field"><label>Question ${i+1}</label><input data-faq-f="question" value="${esc(f.question)}"></div>
+      <div class="field"><label>Answer</label><textarea data-faq-f="answer">${esc(f.answer)}</textarea></div>
+      <button type="button" class="btn btn-ghost" data-remove-faq="${i}" style="padding:6px 14px;font-size:13px">Remove question</button></div>`).join('')}
+      ${scalar('footerText','Footer text',1)}${scalar('programsTitle','Programs title')}${scalar('programsText','Programs text',1)}${scalar('episodesTitle','Episodes title')}${scalar('featuresTitle','Features title')}${scalar('featuresText','Features text',1)}${scalar('installTitle','Install title')}${scalar('installText','Install text',1)}`)
+    + edSecV3(secById.password,'Palitan ang admin password dito. Kailangan ang kasalukuyang password.',`
+      <div class="field"><label>Current password</label><input type="password" id="pwCurrent2" autocomplete="current-password"></div>
+      <div class="field"><label>New password (at least 6 characters)</label><input type="password" id="pwNew2" autocomplete="new-password"></div>
+      <div class="field"><label>Confirm new password</label><input type="password" id="pwNew2b" autocomplete="new-password"></div>
+      <button type="button" class="btn btn-gold" id="changePwInline">Change password</button>`);
+  document.querySelectorAll('.ed-sec-h').forEach(h=>h.onclick=()=>{const id=h.dataset.sec;openSec=(openSec===id)?'':id;buildEditor();});
+  const bigSw=document.getElementById('themeSwitchBig');
+  if(bigSw)bigSw.onclick=()=>toggleTheme();
+  syncThemeSwitches();
+  // v10 Background section: live preview, clarity presets, animation switch.
+  const bgPrev=document.getElementById('bgPreview');
+  if(bgPrev){bgPrev.dataset.clarity=CONTENT.heroClarity||'malinaw';bgPrev.dataset.animate=CONTENT.heroAnimate===false?'off':'on';}
+  document.querySelectorAll('#editorFields [data-clarity-btn]').forEach(b=>b.onclick=()=>{CONTENT.heroClarity=b.dataset.clarityBtn;applyHeroBackground();setSaveStatus('● Unsaved changes');buildEditor();});
+  const bgAnimSw=document.getElementById('bgAnimSwitch');
+  if(bgAnimSw)bgAnimSw.onclick=()=>{CONTENT.heroAnimate=!(CONTENT.heroAnimate!==false);applyHeroBackground();setSaveStatus('● Unsaved changes');buildEditor();};
+  document.querySelectorAll('#editorFields [data-k]').forEach(el=>el.oninput=()=>{CONTENT[el.dataset.k]=el.value;setSaveStatus('● Unsaved changes');});
+  document.querySelectorAll('#editorFields [data-stat]').forEach(el=>el.oninput=()=>{CONTENT.stats[+el.dataset.stat][el.dataset.f]=el.value;setSaveStatus('● Unsaved changes');});
+  document.querySelectorAll('#editorFields [data-prog]').forEach(box=>{const i=+box.dataset.prog;box.querySelectorAll('[data-prog-f]').forEach(el=>el.oninput=()=>{CONTENT.programs[i][el.dataset.progF]=el.value;setSaveStatus('● Unsaved changes');});});
+  document.querySelectorAll('#editorFields [data-ep]').forEach(box=>{const i=+box.dataset.ep;box.querySelectorAll('[data-ep-f]').forEach(el=>el.oninput=()=>{CONTENT.episodes[i][el.dataset.epF]=el.value;setSaveStatus('● Unsaved changes');});});
+  document.querySelectorAll('#editorFields [data-ep-new]').forEach(el=>el.onchange=()=>{CONTENT.episodes[+el.dataset.epNew].isNew=el.checked;setSaveStatus('● Unsaved changes');});
+  document.querySelectorAll('#editorFields [data-feat]').forEach(box=>{const i=+box.dataset.feat;box.querySelectorAll('[data-feat-f]').forEach(el=>el.oninput=()=>{CONTENT.features[i][el.dataset.featF]=el.value;setSaveStatus('● Unsaved changes');});});
+  document.querySelectorAll('#editorFields [data-step]').forEach(box=>{const i=+box.dataset.step;box.querySelectorAll('[data-step-f]').forEach(el=>el.oninput=()=>{CONTENT.steps[i][el.dataset.stepF]=el.value;setSaveStatus('● Unsaved changes');});});
+  document.querySelectorAll('#editorFields [data-faq]').forEach(box=>{const i=+box.dataset.faq;box.querySelectorAll('[data-faq-f]').forEach(el=>el.oninput=()=>{CONTENT.faqs[i][el.dataset.faqF]=el.value;setSaveStatus('● Unsaved changes');});});
+  document.querySelectorAll('#editorFields [data-show-f]').forEach(el=>el.oninput=()=>{CONTENT.showcase[+el.dataset.i].label=el.value;setSaveStatus('● Unsaved changes');});
+  document.querySelectorAll('#editorFields [data-str]').forEach(el=>el.oninput=()=>{CONTENT[el.dataset.str][+el.dataset.i]=el.value;setSaveStatus('● Unsaved changes');});
+  const arrays={showcase:()=>CONTENT.showcase,programs:()=>CONTENT.programs,episodes:()=>CONTENT.episodes,features:()=>CONTENT.features,steps:()=>CONTENT.steps,faqs:()=>CONTENT.faqs,stats:()=>CONTENT.stats,trustItems:()=>CONTENT.trustItems,alsoInside:()=>CONTENT.alsoInside};
+  document.querySelectorAll('#editorFields [data-move]').forEach(b=>b.onclick=()=>{
+    const [key,dir,idx]=b.dataset.move.split(':');const arr=arrays[key]();moveItem(arr,+idx,+idx+ +dir);setSaveStatus('● Unsaved changes');buildEditor();
+  });
+  document.querySelectorAll('#editorFields [data-remove-str]').forEach(b=>b.onclick=()=>{const [key,idx]=b.dataset.removeStr.split('|');arrays[key]().splice(+idx,1);setSaveStatus('● Unsaved changes');buildEditor();});
+  document.querySelectorAll('#editorFields [data-add-str]').forEach(b=>b.onclick=()=>{arrays[b.dataset.addStr]().push('');setSaveStatus('● Unsaved changes');buildEditor();});
+  document.querySelectorAll('#editorFields [data-remove-stat]').forEach(b=>b.onclick=()=>{CONTENT.stats.splice(+b.dataset.removeStat,1);setSaveStatus('● Unsaved changes');buildEditor();});
+  document.querySelectorAll('#editorFields [data-remove-show]').forEach(b=>b.onclick=()=>{CONTENT.showcase.splice(+b.dataset.removeShow,1);setSaveStatus('● Unsaved changes');buildEditor();});
+  document.querySelectorAll('#editorFields [data-remove-prog]').forEach(b=>b.onclick=()=>{CONTENT.programs.splice(+b.dataset.removeProg,1);setSaveStatus('● Unsaved changes');buildEditor();});
+  document.querySelectorAll('#editorFields [data-remove-ep]').forEach(b=>b.onclick=()=>{CONTENT.episodes.splice(+b.dataset.removeEp,1);setSaveStatus('● Unsaved changes');buildEditor();});
+  document.querySelectorAll('#editorFields [data-remove-feat]').forEach(b=>b.onclick=()=>{CONTENT.features.splice(+b.dataset.removeFeat,1);setSaveStatus('● Unsaved changes');buildEditor();});
+  document.querySelectorAll('#editorFields [data-remove-step]').forEach(b=>b.onclick=()=>{CONTENT.steps.splice(+b.dataset.removeStep,1);setSaveStatus('● Unsaved changes');buildEditor();});
+  document.querySelectorAll('#editorFields [data-remove-faq]').forEach(b=>b.onclick=()=>{CONTENT.faqs.splice(+b.dataset.removeFaq,1);setSaveStatus('● Unsaved changes');buildEditor();});
+  const addS=document.getElementById('addStat');if(addS)addS.onclick=()=>{CONTENT.stats.push({value:'0',label:''});setSaveStatus('● Unsaved changes');buildEditor();};
+  const addSh=document.getElementById('addShow');if(addSh)addSh.onclick=()=>{CONTENT.showcase.push({label:'New screenshot',builtin:'feature-graphic',blobKey:''});setSaveStatus('● Unsaved changes');buildEditor();};
+  const addP=document.getElementById('addProgram');if(addP)addP.onclick=()=>{CONTENT.programs.push({name:'New program',category:'Teaching',description:'',photo:{blobKey:'',builtin:'feature-graphic',label:'New program'}});setSaveStatus('● Unsaved changes');buildEditor();};
+  const addE=document.getElementById('addEpisode');if(addE)addE.onclick=()=>{CONTENT.episodes.push({title:'New episode',program:'Exploits of Faith',duration:'',isNew:true,description:'',photo:{blobKey:'',builtin:'feature-graphic',label:'New episode'}});setSaveStatus('● Unsaved changes');buildEditor();};
+  const addFt=document.getElementById('addFeature');if(addFt)addFt.onclick=()=>{CONTENT.features.push({icon:'✦',title:'New feature',description:''});setSaveStatus('● Unsaved changes');buildEditor();};
+  const addSt=document.getElementById('addStep');if(addSt)addSt.onclick=()=>{CONTENT.steps.push({title:'New step',description:''});setSaveStatus('● Unsaved changes');buildEditor();};
+  const addF=document.getElementById('addFaq');if(addF)addF.onclick=()=>{CONTENT.faqs.push({question:'New question',answer:''});setSaveStatus('● Unsaved changes');buildEditor();};
+  async function upload(file){const fd=new FormData();fd.append('token',TOKEN);fd.append('photo',file);const r=await api('/api/upload',{method:'POST',body:fd});return r;}
+  function photoTarget(t){
+    if(t==='hero')return CONTENT.heroPhoto;
+    const [kind,idx]=t.split(':');const i=+idx;
+    if(kind==='showcase')return CONTENT.showcase[i];
+    if(kind==='prog')return CONTENT.programs[i].photo;
+    if(kind==='ep')return CONTENT.episodes[i].photo;
+    return null;
+  }
+  document.querySelectorAll('#editorFields input[data-photo-target]').forEach(inp=>{inp.onchange=async e=>{const r=await upload(e.target.files[0]);const tgt=photoTarget(inp.dataset.photoTarget);if(r.ok&&tgt){tgt.blobKey=r.blobKey;tgt.url=r.url;showMsg('#editMsg','Photo uploaded — press Save changes.',true);setSaveStatus('● Unsaved changes');}else showMsg('#editMsg',r.error||'Upload failed.',false);};});
+  document.querySelectorAll('#editorFields [data-use-builtin]').forEach(b=>b.onclick=()=>{const tgt=photoTarget(b.dataset.useBuiltin);if(tgt){tgt.blobKey='';tgt.builtin=tgt.builtin||'feature-graphic';delete tgt.url;setSaveStatus('● Unsaved changes');buildEditor();}});
+  const cp=document.getElementById('changePwInline');
+  if(cp)cp.onclick=async()=>{
+    const cur=document.getElementById('pwCurrent2').value, nw=document.getElementById('pwNew2').value, nw2=document.getElementById('pwNew2b').value;
+    if(nw.length<6){showMsg('#editMsg','New password must be at least 6 characters.',false);return;}
+    if(nw!==nw2){showMsg('#editMsg','New passwords do not match.',false);return;}
+    const r=await api('/api/admin/change-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TOKEN,currentPassword:cur,newPassword:nw})});
+    showMsg('#editMsg',r.ok?'Password changed.':(r.error||'Failed.'),r.ok);
+  };
+}
+loadContent().then(()=>{startTv();checkAdmin();updateSticky();});
+</script>
+</body>
+</html>
