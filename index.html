@@ -575,6 +575,51 @@ window.__LIFETV_STATIC_CONTENT__ = {"alsoInside": ["Prayer Power", "Apostle's Ta
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
   function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+  /* Photos uploaded as files become base64 data URLs inside the saved content.
+     localStorage holds only ~5 MB, so a few 1 MB screenshots used to fill it
+     and EVERY save failed afterwards ("Hindi kasya ang edits..."). Compress
+     big photos to JPEG (max 1200px wide) on upload and again before storing,
+     so saves keep working. Small photos are left untouched. */
+  function compressPhoto(dataUrl,maxW,quality){
+    return new Promise(function(res){
+      var img=new Image();
+      img.onload=function(){
+        try{
+          var w=img.naturalWidth,h=img.naturalHeight,scale=Math.min(1,maxW/w);
+          var cv=document.createElement('canvas');
+          cv.width=Math.max(1,Math.round(w*scale));cv.height=Math.max(1,Math.round(h*scale));
+          cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+          var out=cv.toDataURL('image/jpeg',quality);
+          res(out&&out.length<dataUrl.length?out:dataUrl);
+        }catch(e){res(dataUrl);}
+      };
+      img.onerror=function(){res(dataUrl);};
+      img.src=dataUrl;
+    });
+  }
+  async function shrinkContentPhotos(c,maxW,quality){
+    async function fixPhoto(p){
+      if(!p||typeof p.url!=='string'||p.url.indexOf('data:image/')!==0)return;
+      if(p.url.length<250000)return;
+      try{var s=await compressPhoto(p.url,maxW,quality);if(s&&s.length<p.url.length)p.url=s;}catch(e){}
+    }
+    var jobs=[];
+    if(c.heroPhoto)jobs.push(fixPhoto(c.heroPhoto));
+    (c.programs||[]).forEach(function(pr){if(pr.photo)jobs.push(fixPhoto(pr.photo));});
+    (c.episodes||[]).forEach(function(ep){if(ep.photo)jobs.push(fixPhoto(ep.photo));});
+    (c.showcase||[]).forEach(function(s){jobs.push(fixPhoto(s));});
+    await Promise.all(jobs);
+    return c;
+  }
+  async function storeContent(c){
+    var s=JSON.stringify(c);
+    if(lsSet(LS_CONTENT,s))return {ok:true,content:c};
+    var c2=await shrinkContentPhotos(JSON.parse(s),1200,0.82);
+    if(lsSet(LS_CONTENT,JSON.stringify(c2)))return {ok:true,content:c2};
+    var c3=await shrinkContentPhotos(c2,800,0.7);
+    if(lsSet(LS_CONTENT,JSON.stringify(c3)))return {ok:true,content:c3};
+    return {ok:false};
+  }
   function getAdmin(){try{return JSON.parse(lsGet(LS_ADMIN)||'null')}catch(e){return null}}
   function getContent(){try{var c=JSON.parse(lsGet(LS_CONTENT)||'null');return c||window.__LIFETV_STATIC_CONTENT__}catch(e){return window.__LIFETV_STATIC_CONTENT__}}
   function rnd(){var a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a).map(function(b){return b.toString(16).padStart(2,'0')}).join('')}
@@ -597,8 +642,9 @@ window.__LIFETV_STATIC_CONTENT__ = {"alsoInside": ["Prayer Power", "Apostle's Ta
         if(!adm||b.token!==adm.token)return json({error:'Not authorized.'});
         if(!b.content||typeof b.content!=='object'||!b.content.heroTitle)return json({error:'Invalid content.'});
         if(b.content.theme!=='light'&&b.content.theme!=='dark')b.content.theme='light';
-        if(!lsSet(LS_CONTENT,JSON.stringify(b.content)))return json({error:'Hindi kasya ang edits sa storage ng browser na ito. Paliitin ang mga larawan at subukan ulit.'});
-        return json({ok:true});
+        var stored=await storeContent(b.content);
+        if(!stored.ok)return json({error:'Hindi kasya ang edits sa storage ng browser na ito. Paliitin ang mga larawan at subukan ulit.'});
+        return json({ok:true,content:stored.content});
       }
       return json({content:getContent()});
     }
@@ -638,7 +684,8 @@ window.__LIFETV_STATIC_CONTENT__ = {"alsoInside": ["Prayer Power", "Apostle's Ta
       var a6=getAdmin();
       if(!a6||b6.token!==a6.token)return json({error:'Not authorized.'});
       var c=getContent();c.theme=b6.theme;
-      if(!lsSet(LS_CONTENT,JSON.stringify(c)))return json({error:'Hindi ma-save ang theme.'});
+      var st=await storeContent(c);
+      if(!st.ok)return json({error:'Hindi ma-save ang theme.'});
       return json({ok:true});
     }
     if(u.indexOf('/api/upload')===0&&method==='POST'){
@@ -649,7 +696,8 @@ window.__LIFETV_STATIC_CONTENT__ = {"alsoInside": ["Prayer Power", "Apostle's Ta
       if(!file)return json({error:'No photo.'});
       if(file.size>1500000)return json({error:'Masyadong malaki ang larawan (higit 1.5 MB). Paliitin muna.'});
       var dataUrl=await new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(file)});
-      return json({ok:true,url:dataUrl,blobKey:''});
+      var smallUrl=await compressPhoto(dataUrl,1200,0.82);
+      return json({ok:true,url:smallUrl,blobKey:''});
     }
     return origFetch(url, opts);
   };
@@ -884,7 +932,7 @@ $('#saveBtn').onclick=async()=>{
   const r=await api('/api/content',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TOKEN,content:CONTENT})});
   showMsg('#editMsg',r.ok?'Saved! The public page now shows your changes.':(r.error||'Save failed.'),r.ok);
   setSaveStatus(r.ok?'✓ Saved':'Save failed — try again.');
-  if(r.ok){render();localStorage.setItem('lifetv-last-saved',new Date().toLocaleString());const ls=document.getElementById('lastSaved');if(ls)ls.textContent='Huling na-save: '+localStorage.getItem('lifetv-last-saved');}
+  if(r.ok){if(r.content)CONTENT=r.content;render();localStorage.setItem('lifetv-last-saved',new Date().toLocaleString());const ls=document.getElementById('lastSaved');if(ls)ls.textContent='Huling na-save: '+localStorage.getItem('lifetv-last-saved');}
 };
 function photoField(label,photo){
   return `<div class="field"><label>${esc(label)} photo</label><div class="photo-field"><img src="${photoUrl(photo)}" alt="${esc(label)}"><input type="file" accept="image/jpeg,image/png,image/webp" data-photo></div></div>`;
