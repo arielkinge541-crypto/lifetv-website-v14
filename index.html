@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LifeTV — Watch Church Services &amp; Programs on Your TV</title>
-<link rel="icon" href="/assets/lifetv-mark.png">
+<link rel="icon" href="assets/lifetv-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -402,7 +402,7 @@ body[data-theme="dark"] .bg-preview-wash{background:linear-gradient(180deg,rgba(
 
 <header class="public-view">
   <nav class="nav">
-    <a class="brand" href="#top"><img src="/assets/lifetv-mark.png" alt="LifeTV logo" onerror="this.style.display='none'"> LifeTV</a>
+    <a class="brand" href="#top"><img src="assets/lifetv-mark.png" alt="LifeTV logo" onerror="this.style.display='none'"> LifeTV</a>
     <div class="nav-links"><a href="#programs">Programs</a><a href="#features">Features</a><a href="#install">How to Install</a><a href="#faq">FAQ</a></div>
     <button class="btn btn-gold btn-shine download-hd" data-download>Download</button>
   </nav>
@@ -485,7 +485,7 @@ body[data-theme="dark"] .bg-preview-wash{background:linear-gradient(180deg,rgba(
   <section id="download">
     <div class="wrap">
       <div class="dl-card reveal">
-        <img class="dl-icon" src="/assets/lifetv-mark.png" alt="LifeTV app icon" onerror="this.style.display='none'">
+        <img class="dl-icon" src="assets/lifetv-mark.png" alt="LifeTV app icon" onerror="this.style.display='none'">
         <h2 id="downloadTitle" style="font-size:clamp(26px,4vw,38px)"></h2>
         <p id="downloadText" style="color:var(--muted);margin:12px 0 22px"></p>
         <button class="btn btn-gold btn-shine" data-download>▶ <span id="downloadButtonLabel2"></span></button>
@@ -510,7 +510,7 @@ body[data-theme="dark"] .bg-preview-wash{background:linear-gradient(180deg,rgba(
 </footer>
 
 <div class="sticky-dl" id="stickyDl">
-  <img src="/assets/lifetv-mark.png" alt="LifeTV" onerror="this.style.display='none'">
+  <img src="assets/lifetv-mark.png" alt="LifeTV" onerror="this.style.display='none'">
   <button class="btn btn-gold btn-shine" data-download>▶ Download LifeTV</button>
 </div>
 
@@ -526,7 +526,7 @@ body[data-theme="dark"] .bg-preview-wash{background:linear-gradient(180deg,rgba(
 <!-- ADMIN -->
 <div class="admin-view">
   <div class="admin-head"><div class="row">
-    <a class="brand" href="#top"><img src="/assets/lifetv-mark.png" alt="LifeTV logo" onerror="this.style.display='none'"> LifeTV Admin</a>
+    <a class="brand" href="#top"><img src="assets/lifetv-mark.png" alt="LifeTV logo" onerror="this.style.display='none'"> LifeTV Admin</a>
     <div class="row"><button type="button" class="theme-switch" id="themeSwitchHead" role="switch" aria-checked="false" aria-label="Dark mode" style="display:none"><span class="track"><span class="knob">☀</span></span><span class="theme-label">Light</span></button><a class="btn btn-ghost" href="#" id="adminBack">← View page</a></div>
   </div></div>
   <div class="admin-shell">
@@ -586,7 +586,7 @@ let promoIndex=0, promoTimer=null, promoPlaying=true, promoElapsed=0, promoVisib
 const PROMO_FRAME_MS=5200;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function photoUrl(p){if(!p)return'';if(p.url)return p.url;if(p.blobKey)return '/uploads/'+p.blobKey;return '/assets/bundok.png';}
+var BUILTIN_PHOTOS={'hero-bundok':'bundok.png','prog-oras':'oras.png','prog-exploits':'bundok.png','prog-homefree':'homefree.png','prog-news':'news.png','prog-henerasyon':'henerasyon.png','prog-kababaihan':'kababaihan.png','screen-oras':'oras.png','screen-homefree':'homefree.png','screen-news':'news.png','screen-henerasyon':'henerasyon.png','feature-graphic':'feature-graphic.png'};function photoUrl(p){if(!p)return'';if(p.url)return p.url;if(p.blobKey)return 'assets/'+p.blobKey;if(p.builtin&&BUILTIN_PHOTOS[p.builtin])return 'assets/'+BUILTIN_PHOTOS[p.builtin];return 'assets/bundok.png';}
 async function api(path,opts){const r=await fetch(path,opts);return r.json();}
 async function loadContent(){const d=await api('/api/content');CONTENT=d.content;render();}
 function applyHeroBackground(){
