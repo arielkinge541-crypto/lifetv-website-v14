@@ -361,8 +361,9 @@ body[data-theme="dark"] .bg-preview-wash{background:linear-gradient(180deg,rgba(
   .nav{padding:8px 12px;gap:10px}
   .brand{font-size:18px}
   .mobile-nav a{font-size:12px;padding:7px 1px}
-  .hero{padding:28px 0 36px}
-  .hero-bg{animation:none}
+  .hero{padding:28px 0 36px;background:var(--bg)}
+  /* v16b malinis: hero-bg photo hidden on phones — the same photo already shows as the framed shot below and as the faint page background; as a narrow slice behind the headline it only looks smudged. Headline area stays clean. */
+  .hero-bg{display:none}
   .hero-inner{padding:0 12px}
   .hero-shot{margin-bottom:24px}
   .hero h1{font-size:2.6rem;margin:18px 0 14px}
