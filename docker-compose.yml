@@ -1,0 +1,8 @@
+services:
+  lifetv-v14:
+    build: .
+    image: lifetv-v14:latest
+    container_name: lifetv-v14
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:80"
