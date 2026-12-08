@@ -26,6 +26,9 @@ body[data-theme="dark"] .msg.err{background:rgba(239,68,68,.22)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;overflow-x:hidden}
+/* v16 mobile fix: fixed full-page background — the hero photo now follows the whole page when scrolling (it used to end after the hero). Faint on purpose so text stays readable; off in admin. */
+body:not(.admin)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--page-bg-img,url("assets/lifetv-hero-v3.webp"));background-size:cover;background-position:center top;background-repeat:no-repeat;opacity:.14}
+body[data-theme="dark"]:not(.admin)::before{opacity:.08}
 img{max-width:100%;display:block}
 a{color:inherit}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
@@ -353,19 +356,22 @@ body[data-theme="dark"] .bg-preview-wash{background:linear-gradient(180deg,rgba(
    sa steps 1-2-3, sa center alignment, sa JS, o sa server. ---- */
 @media (max-width:639px){
   .wrap{padding:0 16px}
-  section{padding:64px 0}
+  section{padding:48px 0}
+  .sec-head h2{font-size:28px}
   .nav{padding:8px 12px;gap:10px}
   .brand{font-size:18px}
   .mobile-nav a{font-size:12px;padding:7px 1px}
-  .hero{padding:36px 0 40px}
+  .hero{padding:28px 0 36px}
+  .hero-bg{animation:none}
   .hero-inner{padding:0 12px}
+  .hero-shot{margin-bottom:24px}
   .hero h1{font-size:2.6rem;margin:18px 0 14px}
   .hero p.lede{margin-bottom:22px}
   .badge{padding:7px 12px}
   .trust{gap:8px 14px;font-size:13px;margin-top:18px}
   .cta-row{gap:10px}
   .stats{gap:6px;margin-top:28px}
-  .stat{padding:12px 4px;border-radius:14px}
+  .stat{padding:12px 4px;border-radius:14px;display:flex;flex-direction:column;justify-content:center}
   .stat b{font-size:1.2rem}
   .stat span{font-size:10px}
   .marquee{padding:12px 0}
@@ -381,6 +387,11 @@ body[data-theme="dark"] .bg-preview-wash{background:linear-gradient(180deg,rgba(
   .tv-caption{left:10px;bottom:10px;font-size:12.5px;padding:6px 12px;max-width:calc(100% - 20px)}
   .thumbs{gap:6px;margin-top:14px}
   .grid{gap:16px;margin-top:28px}
+  /* v16 mobile fix: "Marami kang mapapanood" tiles go 1-across on phones — the 2-across wall of long descriptions was the cramped, messy part. Promo trailer hidden on phones: it is the same 5 screenshots as "See it on TV" right above it. */
+  #promo{display:none}
+  .inside-grid{grid-template-columns:1fr;gap:12px;margin-top:28px}
+  .inside-tile{padding:20px 18px}
+  .inside-tile .ic{font-size:26px}
   .card{border-radius:20px}
   .card-body{padding:16px}
   .dl-card{padding:32px 20px;border-radius:20px}
@@ -804,7 +815,7 @@ function render(){
   if(!c.theme||(c.theme!=='dark'&&c.theme!=='light'))c.theme='light';
   applyTheme(effectiveTheme()); applyHeroBackground(); pendingTheme=null;
   $('#heroBadge').textContent=c.heroBadge;
-  $('#heroBg').style.backgroundImage=`url('${photoUrl(c.heroPhoto)}')`;
+  $('#heroBg').style.backgroundImage=`url('${photoUrl(c.heroPhoto)}')`;document.body.style.setProperty('--page-bg-img',`url('${photoUrl(c.heroPhoto)}')`);
   $('#heroTitle').innerHTML=c.heroTitle.split(' ').map((w,i)=>`<span class="w" style="animation-delay:${i*110}ms">${esc(w)}</span>`).join(' ');
   $('#heroText').textContent=c.heroText;
   $('#downloadButtonLabel').textContent=c.downloadButtonLabel;
