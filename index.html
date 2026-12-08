@@ -645,6 +645,15 @@ body[data-theme="dark"] .login-wordmark{background:#ffffff;border-radius:14px;pa
       <div class="quick-jump" id="quickJump" aria-label="Editor sections"></div>
       <div class="msg" id="editMsg"></div>
       <div id="editorFields"></div>
+      <div id="publishBox" style="margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)">
+        <h4 style="margin:0 0 6px;font-size:16px">📡 I-publish sa live site</h4>
+        <p style="margin:0 0 10px;color:var(--muted);font-size:14px">Pag na-save mo na ang mga binago mo, pindutin ang Publish — makikita na ito ng lahat ng bubuksan ang link, sa loob ng mga 1 minuto. Kailangan lang ng GitHub token (isang beses lang ilagay; naka-save lang ito sa browser mo, hindi ito kasama sa file).</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input type="password" id="ghTokenInput" placeholder="GitHub token (ghp_…)" autocomplete="off" style="flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit">
+          <button class="btn btn-gold" id="publishBtn" type="button">Publish to live site</button>
+        </div>
+        <div class="msg" id="publishMsg"></div>
+      </div>
       <div class="save-bar"><div class="inner">
         <span class="status" id="saveStatus" aria-live="polite"></span>
         <button class="btn btn-gold btn-shine" id="saveBtn">Save changes</button>
@@ -663,7 +672,9 @@ window.__LIFETV_STATIC_CONTENT__ = {"alsoInside": ["Prayer Power", "Apostle's Ta
   /* Static-site admin backend: GitHub Pages has no server, so the admin
      password, login session and edited content live in THIS browser's
      localStorage. Edits show on this browser immediately; to show them to
-     everyone, use "Download updated site" and re-upload index.html. */
+     everyone, press "Publish to live site" in the admin (needs a GitHub
+     token, saved only in this browser) — or use "Download updated site"
+     and re-upload index.html. */
   var LS_ADMIN='lifetv-static-admin-v1', LS_CONTENT='lifetv-static-content-v1';
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
@@ -1035,18 +1046,65 @@ $('#changePwBtn').onclick=()=>{$('#editorPanel').style.display='none';$('#authPa
   $('#currentPwField').style.display='block';$('#confirmField').style.display='block';$('#authBtn').textContent='Change password';};
 $('#logoutBtn').onclick=async()=>{await api('/api/admin/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TOKEN})});TOKEN='';localStorage.removeItem('lifetv-admin-token');location.hash='';checkAdmin();};
 $('#backupBtn').onclick=()=>{const blob=new Blob([JSON.stringify(CONTENT,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lifetv-content.json';a.click();};
+/* v19 publish: build the updated index.html exactly like "Download updated
+   site" does (current CONTENT embedded in the static marker). The GitHub
+   token input is cleared while serializing so the token can never end up
+   inside the published file. */
+function serializeSiteHTML(){
+  var tokEl=document.getElementById('ghTokenInput');
+  var tokVal=tokEl?tokEl.value:'';
+  if(tokEl)tokEl.value='';
+  try{
+    var html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+    var marker='window.__LIFETV_STATIC_CONTENT__ = ';
+    var start=html.indexOf(marker);
+    if(start<0)return null;
+    var valStart=start+marker.length;
+    var end=html.indexOf('\n(function(){',valStart);
+    if(end<0)return null;
+    return html.slice(0,valStart)+JSON.stringify(CONTENT)+';'+html.slice(end);
+  }finally{
+    if(tokEl)tokEl.value=tokVal;
+  }
+}
+function b64encodeUnicode(str){
+  var bytes=new TextEncoder().encode(str);
+  var bin='';
+  for(var i=0;i<bytes.length;i+=8192){bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));}
+  return btoa(bin);
+}
 $('#exportSiteBtn').onclick=()=>{
-  var html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
-  var marker='window.__LIFETV_STATIC_CONTENT__ = ';
-  var start=html.indexOf(marker);
-  if(start<0){showMsg('#editMsg','Hindi ma-export: hindi nakita ang content.',false);return;}
-  var valStart=start+marker.length;
-  var end=html.indexOf('\n(function(){',valStart);
-  if(end<0){showMsg('#editMsg','Hindi ma-export.',false);return;}
-  html=html.slice(0,valStart)+JSON.stringify(CONTENT)+';'+html.slice(end);
+  var html=serializeSiteHTML();
+  if(!html){showMsg('#editMsg','Hindi ma-export: hindi nakita ang content.',false);return;}
   var blob=new Blob([html],{type:'text/html'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='index.html';a.click();
   showMsg('#editMsg','Na-download ang updated index.html — i-upload ito sa GitHub repo para makita ng lahat ang mga binago mo.',true);
+};
+try{var savedTok=localStorage.getItem('lifetv-github-token');if(savedTok)$('#ghTokenInput').value=savedTok;}catch(e){}
+$('#publishBtn').onclick=async()=>{
+  var token=($('#ghTokenInput').value||'').trim();
+  if(!token){showMsg('#publishMsg','Ilagay muna ang GitHub token mo sa box sa itaas.',false);return;}
+  try{localStorage.setItem('lifetv-github-token',token);}catch(e){}
+  showMsg('#publishMsg','Publishing…',true);
+  setSaveStatus('Publishing…');
+  var html=serializeSiteHTML();
+  if(!html){showMsg('#publishMsg','Hindi ma-publish: hindi nakita ang content.',false);setSaveStatus('');return;}
+  var repo='arielkinge541-crypto/lifetv-website-v14';
+  var headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'};
+  var sha='';
+  try{
+    var g=await fetch('https://api.github.com/repos/'+repo+'/contents/index.html',{headers:headers});
+    if(!g.ok){showMsg('#publishMsg','Hindi makuha ang file sa GitHub ('+g.status+'). Siguraduhing tama ang token at may Contents: Read and write ito sa repo na ito.',false);setSaveStatus('');return;}
+    var gj=await g.json();sha=gj.sha||'';
+  }catch(e){showMsg('#publishMsg','Hindi makakonekta sa GitHub. Tingnan ang internet at subukan ulit.',false);setSaveStatus('');return;}
+  var p;
+  try{
+    p=await fetch('https://api.github.com/repos/'+repo+'/contents/index.html',{method:'PUT',headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:'Update site content from admin',content:b64encodeUnicode(html),sha:sha,branch:'main'})});
+  }catch(e){showMsg('#publishMsg','Hindi makakonekta sa GitHub. Subukan ulit.',false);setSaveStatus('');return;}
+  if(!p.ok){var t='';try{t=(await p.json()).message||'';}catch(e){}showMsg('#publishMsg','Hindi na-publish ('+p.status+'). '+t,false);setSaveStatus('');return;}
+  showMsg('#publishMsg','Na-publish! Makikita na ito ng lahat sa loob ng mga 1 minuto — i-refresh lang ang live site.',true);
+  setSaveStatus('✓ Published');
+  try{localStorage.setItem('lifetv-last-saved',new Date().toLocaleString());var ls=document.getElementById('lastSaved');if(ls)ls.textContent='Huling na-save: '+localStorage.getItem('lifetv-last-saved');}catch(e){}
 };
 $('#saveBtn').onclick=async()=>{
   if(pendingTheme)CONTENT.theme=pendingTheme;
