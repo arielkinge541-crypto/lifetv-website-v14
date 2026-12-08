@@ -27,7 +27,7 @@ body[data-theme="dark"] .msg.err{background:rgba(239,68,68,.22)}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;overflow-x:hidden}
 /* v16 mobile fix: fixed full-page background — the hero photo now follows the whole page when scrolling (it used to end after the hero). Faint on purpose so text stays readable; off in admin. */
-body:not(.admin)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--page-bg-img,url("assets/lifetv-hero-v3.webp"));background-size:cover;background-position:center top;background-repeat:no-repeat;opacity:.14}
+body:not(.admin)::before{content:"";position:fixed;inset:-16px;z-index:-1;pointer-events:none;background-image:var(--page-bg-img,url("assets/lifetv-hero-v3.webp"));background-size:cover;background-position:center top;background-repeat:no-repeat;opacity:.14;filter:blur(12px)}
 body[data-theme="dark"]:not(.admin)::before{opacity:.08}
 img{max-width:100%;display:block}
 a{color:inherit}
@@ -64,14 +64,17 @@ header{position:sticky;top:0;z-index:40;background:var(--headerbg);backdrop-filt
 .progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:60;width:0}
 /* ---- v2 hero ---- */
 .hero{position:relative;padding:40px 0 48px;overflow:hidden;text-align:center}
-.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.62;filter:saturate(1.05);transform:scale(1.08);animation:heroDrift 40s ease-in-out infinite alternate}
-.hero-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(246,244,238,.45),rgba(246,244,238,.78) 78%),linear-gradient(180deg,rgba(246,244,238,.55),rgba(246,244,238,.45) 45%,var(--bg))}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.62;filter:saturate(1.05) blur(12px);transform:scale(1.08);animation:heroDrift 40s ease-in-out infinite alternate}
+.hero-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(246,244,238,.72),rgba(246,244,238,.90) 78%),linear-gradient(180deg,rgba(246,244,238,.78),rgba(246,244,238,.64) 45%,var(--bg))}
 /* v14: legendary vignette / light sweep / gold-dust motes removed — savvia minimal hero */
 @media (min-width:640px){.hero{padding:104px 0 88px}}
-@keyframes heroDrift{from{transform:scale(1.06) translateX(0)}to{transform:scale(1.18) translateX(-1.5%)}}
+/* v17 desktop surprise: 3D hero — perspective on the hero; the background picture (unchanged) gets a gentle mouse parallax + tilt via JS (translate/rotate properties, composited with the drift). Desktop only; respects the admin animation switch and reduced-motion. */
+@media (min-width:640px){.hero{perspective:1200px}.hero-bg{will-change:translate,rotate}}
+@media (prefers-reduced-motion:reduce){.hero-bg{animation:none}}
+@keyframes heroDrift{from{transform:scale(1.06) translateX(0) rotate(0deg)}to{transform:scale(1.18) translateX(-1.5%) rotate(.45deg)}}
 /* v10 clarity presets (default: Malinaw). Mahina = faint, Pinakamalinaw = boldest. */
 body[data-hero-clarity="mahina"] .hero-bg{opacity:.30}
-body[data-hero-clarity="malinaw"] .hero-bg{opacity:.62}
+body[data-hero-clarity="malinaw"] .hero-bg{opacity:.45}
 body[data-hero-clarity="pinakamalinaw"] .hero-bg{opacity:.88}
 body[data-hero-clarity="mahina"] .hero-bg::after{background:radial-gradient(ellipse at center,rgba(246,244,238,.72),rgba(246,244,238,.94) 75%),linear-gradient(180deg,rgba(246,244,238,.80),rgba(246,244,238,.72) 45%,var(--bg))}
 body[data-hero-clarity="pinakamalinaw"] .hero-bg::after{background:radial-gradient(ellipse at center,rgba(246,244,238,.22),rgba(246,244,238,.55) 78%),linear-gradient(180deg,rgba(246,244,238,.35),rgba(246,244,238,.25) 45%,var(--bg))}
@@ -811,6 +814,40 @@ function applyHeroBackground(){
   document.body.dataset.heroClarity=c.heroClarity;
   document.body.dataset.heroAnimate=c.heroAnimate?'on':'off';
 }
+/* v17 desktop surprise: 3D mouse parallax on the hero background picture.
+   Desktop + fine pointer only; honors the admin heroAnimate switch and
+   prefers-reduced-motion. Picture, text and layout unchanged — only the
+   background photo shifts/tilts gently with the mouse (translate/rotate
+   properties, so they compose with the drift animation instead of fighting it). */
+let heroParallaxOn=false;
+function initHeroParallax(){
+  if(heroParallaxOn)return;
+  const hero=document.querySelector('.hero'),bg=document.querySelector('#heroBg');
+  if(!hero||!bg)return;
+  if(!window.matchMedia('(min-width:640px)').matches)return;
+  if(!window.matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(document.body.dataset.heroAnimate==='off')return;
+  heroParallaxOn=true;
+  let tx=0,ty=0,cx=0,cy=0,raf=0,visible=true;
+  const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible&&!raf)raf=requestAnimationFrame(tick);},{threshold:0});
+  io.observe(hero);
+  function tick(){
+    raf=0;
+    cx+=(tx-cx)*0.06; cy+=(ty-cy)*0.06;
+    bg.style.translate=`${(cx*12).toFixed(2)}px ${(cy*9).toFixed(2)}px`;
+    bg.style.rotate=`0 1 0 ${(cx*0.8).toFixed(3)}deg`;
+    if(visible&&(Math.abs(tx-cx)>0.001||Math.abs(ty-cy)>0.001))raf=requestAnimationFrame(tick);
+  }
+  function kick(){if(!raf)raf=requestAnimationFrame(tick);}
+  hero.addEventListener('mousemove',e=>{
+    const r=hero.getBoundingClientRect();
+    tx=((e.clientX-r.left)/r.width-0.5)*2;
+    ty=((e.clientY-r.top)/r.height-0.5)*2;
+    kick();
+  });
+  hero.addEventListener('mouseleave',()=>{tx=0;ty=0;kick();});
+}
 function render(){
   const c=CONTENT;
   if(!c.theme||(c.theme!=='dark'&&c.theme!=='light'))c.theme='light';
@@ -862,6 +899,7 @@ function render(){
   $('#footerText').textContent=c.footerText;
   bindPublic();
   countUpStats();
+  initHeroParallax();
 }
 function countUpStats(){
   document.querySelectorAll('#stats [data-count]').forEach(el=>{
