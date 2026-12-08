@@ -473,12 +473,12 @@ body[data-theme="dark"] .login-wordmark{background:#ffffff;border-radius:14px;pa
 <header class="public-view">
   <nav class="nav">
     <a class="brand" href="#top"><img src="assets/lifetv-mark.png" alt="LifeTV logo" onerror="this.style.display='none'"> LifeTV</a>
-    <div class="nav-links"><a href="#programs">Programs</a><a href="#features">Features</a><a href="#install">How to Install</a><a href="#faq">FAQ</a></div>
+    <div class="nav-links"><a href="#programs">Programs</a><a href="#features">Features</a><a href="#faq">FAQ</a></div>
     <button class="btn btn-gold btn-shine download-hd" data-download>Download</button>
   </nav>
   <nav class="mobile-nav" aria-label="Sections">
     <a href="#download" class="dl" data-download>⬇ Download</a>
-    <a href="#programs">Programs</a><a href="#features">Features</a><a href="#install">How to Install</a><a href="#faq">FAQ</a>
+    <a href="#programs">Programs</a><a href="#features">Features</a><a href="#faq">FAQ</a>
   </nav>
 </header>
 
@@ -566,13 +566,6 @@ body[data-theme="dark"] .login-wordmark{background:#ffffff;border-radius:14px;pa
     </div>
   </section>
 
-  <section id="install" style="background:var(--bg2)">
-    <div class="wrap">
-      <div class="sec-head"><h2 id="installTitle"></h2><p id="installText"></p></div>
-      <div class="grid" id="stepGrid"></div>
-    </div>
-  </section>
-
   <section id="download">
     <div class="wrap">
       <div class="dl-card reveal">
@@ -603,15 +596,6 @@ body[data-theme="dark"] .login-wordmark{background:#ffffff;border-radius:14px;pa
 <div class="sticky-dl" id="stickyDl">
   <img src="assets/lifetv-mark.png" alt="LifeTV" onerror="this.style.display='none'">
   <button class="btn btn-gold btn-shine" data-download>▶ Download LifeTV</button>
-</div>
-
-<div class="modal" id="dlModal">
-  <div class="modal-box">
-    <h2>Install LifeTV</h2>
-    <ol id="installSteps"></ol>
-    <div id="playStoreBox"></div>
-    <button class="btn btn-gold" id="dlClose" style="width:100%">Got it</button>
-  </div>
 </div>
 
 <!-- ADMIN -->
@@ -858,17 +842,12 @@ function render(){
   $('#featuresTitle').textContent=c.featuresTitle;
   $('#featuresText').textContent=c.featuresText;
   $('#featureGrid').innerHTML=c.features.map(f=>`<article class="card reveal in"><div class="card-body"><div class="feat">${esc(f.icon)}</div><h3>${esc(f.title)}</h3><p>${esc(f.description)}</p></div></article>`).join('');
-  $('#installTitle').textContent=c.installTitle;
-  $('#installText').textContent=c.installText;
-  $('#stepGrid').innerHTML=c.steps.map((s,i)=>`<article class="card reveal in"><div class="card-body"><div class="step-num">${i+1}</div><h3>${esc(s.title)}</h3><p>${esc(s.description)}</p></div></article>`).join('');
   $('#downloadTitle').textContent=c.downloadTitle;
   $('#downloadText').textContent=c.downloadText;
   $('#downloadNote').textContent=c.downloadNote;
   $('#faqTitle').textContent=c.faqTitle;
   $('#faqList').innerHTML=c.faqs.map(f=>`<div class="faq-item"><button class="faq-q">${esc(f.question)}<span class="chev">⌄</span></button><div class="faq-a">${esc(f.answer)}</div></div>`).join('');
   $('#footerText').textContent=c.footerText;
-  $('#installSteps').innerHTML=c.steps.map(s=>`<li><strong>${esc(s.title)}</strong> — ${esc(s.description)}</li>`).join('');
-  $('#playStoreBox').innerHTML=c.playStoreUrl?`<p style="margin-bottom:14px"><a class="btn btn-gold" href="${esc(c.playStoreUrl)}" target="_blank" rel="noopener" style="width:100%">Open in Google Play</a></p>`:`<p style="color:var(--muted);margin-bottom:14px">No Play Store link set yet — search “LifeTV” in Google Play on your TV.</p>`;
   bindPublic();
   countUpStats();
 }
@@ -903,18 +882,16 @@ function bindPublic(){
   if(promoEl){const po=new IntersectionObserver(es=>es.forEach(e=>{promoVisible=e.isIntersecting;if(promoVisible)startPromo();else clearInterval(promoTimer);}),{threshold:0.25});po.observe(promoEl);}
 }
 document.addEventListener('click',e=>{
-  if(e.target.closest('[data-download]')){e.preventDefault();$('#dlModal').classList.add('open');updateSticky();}
+  const dl=e.target.closest('[data-download]');
+  if(dl){e.preventDefault();const u=CONTENT&&CONTENT.playStoreUrl;if(u)window.open(u,'_blank','noopener');}
 });
-$('#dlClose').onclick=()=>{$('#dlModal').classList.remove('open');updateSticky();};
-$('#dlModal').onclick=e=>{if(e.target.id==='dlModal'){e.target.classList.remove('open');updateSticky();}};
 $('#tvToggle').onclick=()=>{tvPaused=!tvPaused;$('#tvToggle').textContent=tvPaused?'▶ Play':'⏸ Pause';startTv();};
 $('#promoToggle').onclick=()=>{promoPlaying=!promoPlaying;$('#promoToggle').textContent=promoPlaying?'⏸ Pause':'▶ Play';if(promoPlaying)startPromo();else clearInterval(promoTimer);};
 function updateSticky(){
   const h=document.documentElement, max=h.scrollHeight-h.clientHeight;
   const p=max>0?h.scrollTop/max:0;
   $('#progress').style.width=(p*100)+'%';
-  const modalOpen=$('#dlModal').classList.contains('open');
-  $('#stickyDl').classList.toggle('show', p>0.1 && !modalOpen && !document.body.classList.contains('admin'));
+  $('#stickyDl').classList.toggle('show', p>0.1 && !document.body.classList.contains('admin'));
   // v14 savvia: gentle hero parallax, desktop only, never on reduced-motion.
   if(window.innerWidth>=640&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     const hi=document.querySelector('.hero-inner');
@@ -1044,7 +1021,6 @@ const SECTIONS=[
  {id:'programs',icon:'🎬',title:'Programs',hint:'Listahan ng programs at ang “Also inside” chips',count:()=>CONTENT.programs.length+' programs'},
  {id:'episodes',icon:'▶️',title:'Episodes',hint:'Featured episodes na may photo, title at synopsis',count:()=>CONTENT.episodes.length+' episodes'},
  {id:'features',icon:'✨',title:'Features',hint:'Mga dahilan kung bakit maganda ang LifeTV',count:()=>CONTENT.features.length+' features'},
- {id:'install',icon:'📥',title:'Install Steps',hint:'Hakbang-hakbang kung paano i-install sa TV',count:()=>CONTENT.steps.length+' steps'},
  {id:'download',icon:'⬇️',title:'Download',hint:'Download section at Google Play link',count:()=>CONTENT.playStoreUrl?'May Play link':'Walang Play link pa'},
  {id:'faq',icon:'❓',title:'FAQ & Footer',hint:'Mga tanong-sagot at text sa pinaka-ibaba',count:()=>CONTENT.faqs.length+' questions'},
  {id:'password',icon:'🔒',title:'Password',hint:'Palitan ang admin password',count:()=>'Settings'},
@@ -1144,12 +1120,6 @@ function buildEditor(){
       <div class="field"><label>Title</label><input data-feat-f="title" value="${esc(f.title)}"></div>
       <div class="field"><label>Description</label><textarea data-feat-f="description">${esc(f.description)}</textarea></div>
       <button type="button" class="btn btn-ghost" data-remove-feat="${i}" style="padding:6px 14px;font-size:13px">Remove feature</button></div>`).join('')}`)
-    + edSecV3(secById.install,'',`
-      <div class="row" style="margin-bottom:12px"><button type="button" class="btn btn-ghost" id="addStep" style="padding:8px 16px;font-size:13px">+ Add step</button></div>
-      ${c.steps.map((s,i)=>`<div class="list-item" data-step="${i}">${itemHeaderHTML(i+1,s.title,'steps',i,c.steps.length,false)}
-      <div class="field"><label>Step ${i+1} title</label><input data-step-f="title" value="${esc(s.title)}"></div>
-      <div class="field"><label>Step ${i+1} description</label><textarea data-step-f="description">${esc(s.description)}</textarea></div>
-      <button type="button" class="btn btn-ghost" data-remove-step="${i}" style="padding:6px 14px;font-size:13px">Remove step</button></div>`).join('')}`)
     + edSecV3(secById.download,'',`${scalar('downloadTitle','Download title')}${scalar('downloadText','Download text',1)}${scalar('downloadButtonLabel','Download button label')}${scalar('downloadNote','Download note')}${scalar('playStoreUrl','Google Play link (leave empty if none yet)')}${scalar('exploreButtonLabel','Explore button label')}`)
     + edSecV3(secById.faq,'',`${scalar('faqTitle','FAQ title')}
       <div class="row" style="margin-bottom:12px"><button type="button" class="btn btn-ghost" id="addFaq" style="padding:8px 16px;font-size:13px">+ Add question</button></div>
@@ -1157,7 +1127,7 @@ function buildEditor(){
       <div class="field"><label>Question ${i+1}</label><input data-faq-f="question" value="${esc(f.question)}"></div>
       <div class="field"><label>Answer</label><textarea data-faq-f="answer">${esc(f.answer)}</textarea></div>
       <button type="button" class="btn btn-ghost" data-remove-faq="${i}" style="padding:6px 14px;font-size:13px">Remove question</button></div>`).join('')}
-      ${scalar('footerText','Footer text',1)}${scalar('programsTitle','Programs title')}${scalar('programsText','Programs text',1)}${scalar('episodesTitle','Episodes title')}${scalar('featuresTitle','Features title')}${scalar('featuresText','Features text',1)}${scalar('installTitle','Install title')}${scalar('installText','Install text',1)}`)
+      ${scalar('footerText','Footer text',1)}${scalar('programsTitle','Programs title')}${scalar('programsText','Programs text',1)}${scalar('episodesTitle','Episodes title')}${scalar('featuresTitle','Features title')}${scalar('featuresText','Features text',1)}`)
     + edSecV3(secById.password,'Palitan ang admin password dito. Kailangan ang kasalukuyang password.',`
       <div class="field"><label>Current password</label><input type="password" id="pwCurrent2" autocomplete="current-password"></div>
       <div class="field"><label>New password (at least 6 characters)</label><input type="password" id="pwNew2" autocomplete="new-password"></div>
