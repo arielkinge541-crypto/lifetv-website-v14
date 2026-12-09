@@ -1450,6 +1450,10 @@ function buildEditor(){
     showMsg('#editMsg',r.ok?'Password changed.':(r.error||'Failed.'),r.ok);
   };
 }
+// Always land on the main page on first load: never open straight into the admin view,
+// even if the saved/bookmarked URL still carries #/admin. The admin opens only when
+// the Admin link is clicked after the page loads (hashchange).
+if(location.hash==='#/admin'){history.replaceState(null,'',location.pathname+location.search);}
 loadContent().then(()=>{startTv();checkAdmin();updateSticky();});
 </script>
 
