@@ -821,7 +821,7 @@ window.__LIFETV_STATIC_CONTENT__ = {"alsoInside":["Prayer Power","Apostle's Take
   /* Photos uploaded as files become base64 data URLs inside the saved content.
      localStorage holds only ~5 MB, so a few 1 MB screenshots used to fill it
      and EVERY save failed afterwards ("Hindi kasya ang edits..."). Compress
-     big photos to JPEG (max 1200px wide) on upload and again before storing,
+     big photos to WebP (max 1200px wide, JPEG fallback if WebP encoding is unsupported) on upload and again before storing,
      so saves keep working. Small photos are left untouched. */
   function compressPhoto(dataUrl,maxW,quality){
     return new Promise(function(res){
@@ -832,7 +832,8 @@ window.__LIFETV_STATIC_CONTENT__ = {"alsoInside":["Prayer Power","Apostle's Take
           var cv=document.createElement('canvas');
           cv.width=Math.max(1,Math.round(w*scale));cv.height=Math.max(1,Math.round(h*scale));
           cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-          var out=cv.toDataURL('image/jpeg',quality);
+          var out=cv.toDataURL('image/webp',quality);
+          if(!out||out.indexOf('data:image/webp')!==0){out=cv.toDataURL('image/jpeg',quality);}
           res(out&&out.length<dataUrl.length?out:dataUrl);
         }catch(e){res(dataUrl);}
       };
